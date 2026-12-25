@@ -11,6 +11,60 @@ ShopEase is a full-stack e-commerce web application built with Node.js, Express,
 - **Checkout with Shipping Address** — Collects and validates `fullName`, `address`, `city`, `state`, `pincode`, and `phone` on both frontend and backend before creating an order and clearing the cart.
 - **Order History** — Dedicated `My Orders` page displaying each past order as a card with order ID, timestamp, status badge, itemized table, saved shipping address (when present), and total amount in INR.
 
+## How It Works (Total Process)
+
+ShopEase follows a straightforward client–server flow where static Bootstrap 5 HTML pages communicate with the Express REST API, which persists all data in MongoDB:
+
+1. **User Registration & Login (`register.html` / `login.html` → `/api/auth`)**
+   - On registration, the frontend sends `{ name, email, password }` to `POST /api/auth/register`. The backend checks for duplicate emails, hashes the password with a salted `bcryptjs` hash (`genSalt(10)`), and saves the `User` document in MongoDB.
+   - On login, `POST /api/auth/login` verifies the password with `bcrypt.compare()`, signs a JWT containing `{ id: user._id }` (valid for 1 day), and returns `{ token, user }`.
+   - The frontend saves `token` and `user` in `localStorage`. Every protected API request attaches `Authorization: Bearer <token>`, which `authMiddleware` verifies to set `req.userId`.
+
+2. **Browsing, Searching & Filtering Products (`index.html` → `GET /api/products`)**
+   - When `index.html` loads, it fetches all products from `GET /api/products` (seeded via `backend/seedProducts.js` with verified Unsplash `imageUrl`s).
+   - Product cards render each photo at the top (`card-img-top`, `height: 200px`, `object-fit: cover`) with an automatic SVG fallback if an image fails to load, alongside INR (`₹`) pricing, category badge, and stock count.
+   - The category dropdown is populated dynamically from the unique sorted categories in MongoDB. Typing in the search box or changing the category triggers `filterProducts()`, which filters the in-memory product list live by name, description, and category without extra API calls.
+
+3. **Adding Items to the Cart (`index.html` → `POST /api/cart/add`)**
+   - Clicking **Add to Cart** checks for a JWT in `localStorage` (warning the user if logged out) and sends `POST /api/cart/add` with `{ productId, quantity: 1 }` and the Bearer token.
+   - The backend looks up the user's `Cart` document in MongoDB, creates one if it doesn't exist, or increments the item's `quantity` if the product is already present, then saves and returns the populated cart.
+   - On success, `index.html` shows a confirmation alert and immediately refreshes the navbar cart count badge.
+
+4. **Live Quantity Updates & Navbar Cart Badge Sync (`cart.html` & Navbar → `/api/cart`)**
+   - Across `index.html`, `cart.html`, and `orders.html`, the navbar calls `GET /api/cart` with the Bearer token when logged in, sums `item.quantity` across all cart items, and displays the total inside the Bootstrap `rounded-pill` `bg-danger` badge (hiding the badge when empty or logged out).
+   - On `cart.html`, each row displays `-` and `+` buttons around the quantity. Clicking either calls `updateQuantity(productId, newQuantity)` via `PUT /api/cart/update`.
+   - The backend validates the input, removes the item if `quantity <= 0` or updates its quantity otherwise, saves, and returns the populated cart. `cart.html` then reloads the cart via `loadCart()`, updating row subtotals, the grand total, and the navbar badge in sync. Clicking **Remove** calls `DELETE /api/cart/remove/:productId` and refreshes the same way.
+
+5. **Checkout & Shipping Address Validation (`cart.html` → `POST /api/orders`)**
+   - When the cart has items, `cart.html` renders the Shipping Address form (`fullName`, `phone`, `address`, `city`, `state`, `pincode`) above the **Proceed to Checkout** button.
+   - Clicking **Proceed to Checkout** validates on the frontend that no field is empty (showing a Bootstrap danger alert if any are missing), then sends `POST /api/orders` with `{ shippingAddress }` and the Bearer token.
+   - The backend loads the user's populated cart (returning `400` if empty), re-validates and trims all 6 shipping address fields (`400` if any are missing), snapshots each item's `product`, `name`, `price`, and `quantity`, computes `totalAmount`, saves the new `Order` document in MongoDB, and clears `cart.items` back to `[]`.
+   - `cart.html` displays a Bootstrap success alert with the order total and reloads the cart (which now shows as empty and resets the navbar badge).
+
+6. **Viewing Order History (`orders.html` → `GET /api/orders`)**
+   - Opening `orders.html` fetches `GET /api/orders` with the Bearer token. The backend queries `Order.find({ user: req.userId }).sort({ createdAt: -1 })` so the newest orders appear first.
+   - If logged out, a warning alert links to `login.html`; if no orders exist, an info alert links to `index.html`.
+   - Otherwise, each order renders as a Bootstrap card showing the order ID, formatted date/time, status badge, itemized table (`name`, `price`, `quantity`, `subtotal`), saved shipping address (skipped gracefully for older orders without one), and total amount in INR (`₹`).
+
+```text
+Register / Login ──► bcryptjs + JWT saved in localStorage
+        │
+        ▼
+Browse Products (index.html) ──► GET /api/products (images, live search & filter)
+        │
+        ▼
+Add to Cart ──► POST /api/cart/add (MongoDB Cart) ──► Navbar Badge Sync
+        │
+        ▼
+Manage Cart (cart.html) ──► PUT /api/cart/update (+/-) | DELETE /api/cart/remove/:id
+        │
+        ▼
+Checkout ──► Validate Shipping Address ──► POST /api/orders (Save Order & Clear Cart)
+        │
+        ▼
+Order History (orders.html) ──► GET /api/orders (Newest first)
+```
+
 ## Tech Stack
 
 - **Backend:** Node.js, Express 5, MongoDB, Mongoose 9, `bcryptjs`, `jsonwebtoken`, `cors`, `dotenv`
