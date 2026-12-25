@@ -5,12 +5,20 @@ const Product = require('./models/Product');
 
 const sampleProducts = [
   {
+    name: 'Wireless Headphones',
+    description: 'Bluetooth over-ear headphones',
+    price: 1999,
+    category: 'Electronics',
+    stock: 15,
+    imageUrl: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=80'
+  },
+  {
     name: 'Bluetooth Earbuds',
     description: 'Compact true wireless earbuds with noise isolation and charging case',
     price: 2499,
     category: 'Electronics',
     stock: 20,
-    image: ''
+    imageUrl: 'https://images.unsplash.com/photo-1574920162043-b872873f19c8?auto=format&fit=crop&w=600&q=80'
   },
   {
     name: 'Smart Fitness Watch',
@@ -18,7 +26,7 @@ const sampleProducts = [
     price: 3999,
     category: 'Electronics',
     stock: 12,
-    image: ''
+    imageUrl: 'https://images.unsplash.com/photo-1660844817855-3ecc7ef21f12?auto=format&fit=crop&w=600&q=80'
   },
   {
     name: 'Cotton Crew Neck T-Shirt',
@@ -26,7 +34,7 @@ const sampleProducts = [
     price: 599,
     category: 'Clothing',
     stock: 40,
-    image: ''
+    imageUrl: 'https://images.unsplash.com/photo-1562157873-818bc0726f68?auto=format&fit=crop&w=600&q=80'
   },
   {
     name: 'Denim Jacket',
@@ -34,7 +42,7 @@ const sampleProducts = [
     price: 2199,
     category: 'Clothing',
     stock: 18,
-    image: ''
+    imageUrl: 'https://images.unsplash.com/photo-1543076447-215ad9ba6923?auto=format&fit=crop&w=600&q=80'
   },
   {
     name: 'Leather Wallet',
@@ -42,7 +50,7 @@ const sampleProducts = [
     price: 899,
     category: 'Accessories',
     stock: 30,
-    image: ''
+    imageUrl: 'https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=600&q=80'
   },
   {
     name: 'Polarized Sunglasses',
@@ -50,7 +58,7 @@ const sampleProducts = [
     price: 1299,
     category: 'Accessories',
     stock: 25,
-    image: ''
+    imageUrl: 'https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=600&q=80'
   },
   {
     name: 'Ceramic Coffee Mug Set',
@@ -58,7 +66,7 @@ const sampleProducts = [
     price: 749,
     category: 'Home',
     stock: 35,
-    image: ''
+    imageUrl: 'https://images.unsplash.com/photo-1577968897966-3d4325b36b61?auto=format&fit=crop&w=600&q=80'
   },
   {
     name: 'LED Desk Lamp',
@@ -66,7 +74,7 @@ const sampleProducts = [
     price: 1499,
     category: 'Home',
     stock: 16,
-    image: ''
+    imageUrl: 'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=600&q=80'
   }
 ];
 
@@ -76,21 +84,27 @@ async function seedProducts() {
     console.log('Connected to MongoDB (shopease)');
 
     let added = 0;
+    let updated = 0;
     let skipped = 0;
 
     for (const item of sampleProducts) {
       const existing = await Product.findOne({ name: item.name });
-      if (existing) {
-        console.log(`Skipped (already exists): ${item.name}`);
+      if (!existing) {
+        await Product.create(item);
+        console.log(`Added: ${item.name}`);
+        added++;
+      } else if (existing.imageUrl !== item.imageUrl) {
+        existing.imageUrl = item.imageUrl;
+        await existing.save();
+        console.log(`Updated imageUrl: ${item.name}`);
+        updated++;
+      } else {
+        console.log(`Skipped (up to date): ${item.name}`);
         skipped++;
-        continue;
       }
-      await Product.create(item);
-      console.log(`Added: ${item.name}`);
-      added++;
     }
 
-    console.log(`Done. Added ${added}, skipped ${skipped}.`);
+    console.log(`Done. Added ${added}, updated ${updated}, skipped ${skipped}.`);
   } catch (err) {
     console.error('Seeding error:', err.message);
     process.exitCode = 1;

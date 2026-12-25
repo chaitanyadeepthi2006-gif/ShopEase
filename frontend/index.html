@@ -134,6 +134,13 @@
 
     let allProducts = [];
 
+    const FALLBACK_IMAGE = 'data:image/svg+xml;base64,' + btoa(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400">' +
+      '<rect width="600" height="400" fill="#e2e8f0"/>' +
+      '<text x="300" y="210" font-family="Segoe UI, Arial, sans-serif" font-size="24" fill="#64748b" text-anchor="middle">No Image Available</text>' +
+      '</svg>'
+    );
+
     function escapeHtml(value) {
       return String(value ?? '')
         .replace(/&/g, '&amp;')
@@ -165,7 +172,14 @@
 
       container.innerHTML = products.map(product => `
         <div class="col-md-4">
-          <div class="card h-100 shadow-sm">
+          <div class="card h-100 shadow-sm overflow-hidden">
+            <img
+              src="${escapeHtml(product.imageUrl || FALLBACK_IMAGE)}"
+              class="card-img-top"
+              alt="${escapeHtml(product.name)}"
+              style="height: 200px; object-fit: cover;"
+              onerror="this.onerror=null; this.src=FALLBACK_IMAGE;"
+            >
             <div class="card-body d-flex flex-column">
               <h5 class="card-title">${escapeHtml(product.name)}</h5>
               <p class="card-text text-muted">${escapeHtml(product.description)}</p>
