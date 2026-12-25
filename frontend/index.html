@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -13,6 +13,7 @@
   </nav>
 
   <div class="container my-5">
+    <div id="alert-box"></div>
     <h2 class="mb-4">Featured Products</h2>
     <div id="product-list" class="row g-4"></div>
   </div>
@@ -26,6 +27,7 @@
         const user = JSON.parse(userStr);
         navAuth.innerHTML = `
           <span class="text-light me-2">Hi, ${user.name}</span>
+          <a class="btn btn-warning btn-sm" href="cart.html">Cart</a>
           <button class="btn btn-outline-light btn-sm" onclick="logout()">Logout</button>
         `;
       } else {
@@ -42,6 +44,43 @@
       renderNavbar();
     }
 
+    function showAlert(message, type = 'success') {
+      const alertBox = document.getElementById('alert-box');
+      alertBox.innerHTML = `<div class="alert alert-${type} alert-dismissible fade show" role="alert">
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>`;
+      setTimeout(() => alertBox.innerHTML = '', 2500);
+    }
+
+    async function addToCart(productId, productName) {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        showAlert('Please log in first to add items to your cart.', 'warning');
+        return;
+      }
+
+      try {
+        const res = await fetch('http://localhost:5000/api/cart/add', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ productId, quantity: 1 })
+        });
+        const data = await res.json();
+
+        if (res.ok) {
+          showAlert(`Added "${productName}" to your cart!`);
+        } else {
+          showAlert(data.error || 'Could not add item to cart.', 'danger');
+        }
+      } catch (err) {
+        showAlert('Could not connect to server.', 'danger');
+      }
+    }
+
     async function loadProducts() {
       try {
         const response = await fetch('http://localhost:5000/api/products');
@@ -56,12 +95,15 @@
         container.innerHTML = products.map(product => `
           <div class="col-md-4">
             <div class="card h-100 shadow-sm">
-              <div class="card-body">
+              <div class="card-body d-flex flex-column">
                 <h5 class="card-title">${product.name}</h5>
                 <p class="card-text text-muted">${product.description}</p>
-                <p class="fw-bold text-primary">?${product.price}</p>
-                <span class="badge bg-secondary">${product.category}</span>
-                <p class="small text-muted mt-2 mb-0">In stock: ${product.stock}</p>
+                <p class="fw-bold text-primary">&#8377;${product.price}</p>
+                <span class="badge bg-secondary align-self-start">${product.category}</span>
+                <p class="small text-muted mt-2">In stock: ${product.stock}</p>
+                <button class="btn btn-primary mt-auto" onclick="addToCart('${product._id}', '${product.name.replace(/'/g, "\\'")}')">
+                  Add to Cart
+                </button>
               </div>
             </div>
           </div>
