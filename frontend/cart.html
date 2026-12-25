@@ -16,6 +16,7 @@
 
   <div class="container my-5" style="max-width: 750px;">
     <h2 class="mb-4">Your Shopping Cart</h2>
+    <div id="checkout-alert"></div>
     <div id="cart-content"></div>
   </div>
 
@@ -80,7 +81,7 @@
             </div>
             <div class="card-footer d-flex justify-content-between align-items-center">
               <h5 class="mb-0">Total: &#8377;${total}</h5>
-              <button class="btn btn-success" onclick="alert('Order placement coming next!')">Proceed to Checkout</button>
+              <button class="btn btn-success" onclick="checkout()">Proceed to Checkout</button>
             </div>
           </div>
         `;
@@ -101,6 +102,44 @@
         }
       } catch (err) {
         alert('Could not remove item.');
+      }
+    }
+
+    function showCheckoutAlert(type, message) {
+      const alertBox = document.getElementById('checkout-alert');
+      alertBox.innerHTML = '';
+      const div = document.createElement('div');
+      div.className = `alert alert-${type}`;
+      div.textContent = message;
+      alertBox.appendChild(div);
+    }
+
+    async function checkout() {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        showCheckoutAlert('danger', 'Please log in first to place an order.');
+        return;
+      }
+
+      document.getElementById('checkout-alert').innerHTML = '';
+
+      try {
+        const res = await fetch('http://localhost:5000/api/orders', {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          showCheckoutAlert('danger', data.error || 'Could not place order.');
+          return;
+        }
+
+        const total = data.order ? data.order.totalAmount : '';
+        showCheckoutAlert('success', `${data.message || 'Order placed successfully!'} Order total: ₹${total}`);
+        await loadCart();
+      } catch (err) {
+        showCheckoutAlert('danger', 'Could not connect to server.');
       }
     }
 
