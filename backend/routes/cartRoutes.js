@@ -58,6 +58,39 @@ router.post('/add', authMiddleware, async (req, res) => {
   }
 });
 
+// PUT update item quantity in cart
+router.put('/update', authMiddleware, async (req, res) => {
+  try {
+    const { productId, quantity } = req.body;
+    const qty = Number(quantity);
+
+    if (!productId || quantity === undefined || Number.isNaN(qty)) {
+      return res.status(400).json({ error: 'Valid productId and quantity are required' });
+    }
+
+    const cart = await Cart.findOne({ user: req.userId });
+    if (!cart) {
+      return res.status(404).json({ error: 'Cart not found' });
+    }
+
+    if (qty <= 0) {
+      cart.items = cart.items.filter(item => item.product.toString() !== productId);
+    } else {
+      const existingItem = cart.items.find(item => item.product.toString() === productId);
+      if (!existingItem) {
+        return res.status(404).json({ error: 'Item not found in cart' });
+      }
+      existingItem.quantity = qty;
+    }
+
+    await cart.save();
+    await cart.populate('items.product');
+    res.json(cart);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // DELETE remove item from cart
 router.delete('/remove/:productId', authMiddleware, async (req, res) => {
   try {
