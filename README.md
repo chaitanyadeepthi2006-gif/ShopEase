@@ -262,21 +262,6 @@ Contributions are welcome.
 
 ---
 
-## ⭐ Star This Repository
-
-If you found this project useful, please give it a ⭐ on GitHub.
-
----
-
-## 💼 Resume Description
-
-<div align="justify">
-
-Developed **ShopEase**, a full-stack e-commerce web application using Node.js, Express 5, MongoDB, Mongoose 9, HTML5, Vanilla JavaScript, and Bootstrap 5. Implemented secure user authentication with bcryptjs and JWT, a searchable product catalog with live category filtering and real product imagery, a persistent shopping cart with live quantity updates and navbar badge sync, checkout with shipping address validation, and an order history page.
-
-</div>
----
-
 ## 👩‍💻 Author
 
 - **Name:** Puttha Chaitanya Deepthi
