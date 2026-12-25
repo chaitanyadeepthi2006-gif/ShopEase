@@ -8,7 +8,8 @@
 </head>
 <body class="bg-light">
   <nav class="navbar navbar-dark bg-dark px-4">
-    <a class="navbar-brand fw-bold" href="#">ShopEase</a>
+    <a class="navbar-brand fw-bold" href="index.html">ShopEase</a>
+    <div id="nav-auth" class="d-flex align-items-center gap-2"></div>
   </nav>
 
   <div class="container my-5">
@@ -17,6 +18,30 @@
   </div>
 
   <script>
+    function renderNavbar() {
+      const navAuth = document.getElementById('nav-auth');
+      const userStr = localStorage.getItem('user');
+
+      if (userStr) {
+        const user = JSON.parse(userStr);
+        navAuth.innerHTML = `
+          <span class="text-light me-2">Hi, ${user.name}</span>
+          <button class="btn btn-outline-light btn-sm" onclick="logout()">Logout</button>
+        `;
+      } else {
+        navAuth.innerHTML = `
+          <a class="btn btn-outline-light btn-sm" href="login.html">Login</a>
+          <a class="btn btn-primary btn-sm" href="register.html">Register</a>
+        `;
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      renderNavbar();
+    }
+
     async function loadProducts() {
       try {
         const response = await fetch('http://localhost:5000/api/products');
@@ -47,6 +72,7 @@
       }
     }
 
+    renderNavbar();
     loadProducts();
   </script>
 </body>
