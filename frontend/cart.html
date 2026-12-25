@@ -9,7 +9,7 @@
 <body class="bg-light">
   <nav class="navbar navbar-dark bg-dark px-4">
     <a class="navbar-brand fw-bold" href="index.html">ShopEase</a>
-    <div class="d-flex align-items-center gap-2">
+    <div id="nav-links" class="d-flex align-items-center gap-2">
       <a class="btn btn-outline-light btn-sm" href="index.html">Continue Shopping</a>
     </div>
   </nav>
@@ -141,6 +141,15 @@
       } catch (err) {
         showCheckoutAlert('danger', 'Could not connect to server.');
       }
+    }
+
+    if (localStorage.getItem('token')) {
+      const navLinks = document.getElementById('nav-links');
+      const ordersLink = document.createElement('a');
+      ordersLink.className = 'btn btn-outline-light btn-sm';
+      ordersLink.href = 'orders.html';
+      ordersLink.textContent = 'Orders';
+      navLinks.insertBefore(ordersLink, navLinks.firstChild);
     }
 
     loadCart();
