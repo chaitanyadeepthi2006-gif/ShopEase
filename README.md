@@ -4,13 +4,9 @@
 
 ## 📖 Project Overview
 
-<div align="justify">
-
 **ShopEase** is a full-stack e-commerce web application built using **Node.js, Express 5, MongoDB, Mongoose 9, HTML5, Vanilla JavaScript, and Bootstrap 5**. It provides an interactive platform where users can register, log in, browse a searchable product catalog with real product imagery, manage a persistent shopping cart with live quantity updates, place orders with shipping address validation, and view their order history.
 
 The application includes secure bcrypt & JWT authentication, RESTful API endpoints, live client-side search and category filtering, and a responsive user interface built with Bootstrap 5.
-
-</div>
 
 ---
 
@@ -75,11 +71,7 @@ ShopEase/
 
 ## 💫 Project Workflow
 
-<div align="justify">
-
 ShopEase follows a straightforward client–server flow where static Bootstrap 5 HTML pages communicate with the Express REST API, which persists all data in MongoDB.
-
-</div>
 
 ### 1. User Registration & Login (`register.html` / `login.html` → `/api/auth`)
 - On registration, the frontend sends `{ name, email, password }` to `POST /api/auth/register`. The backend checks for duplicate emails, hashes the password with a salted `bcryptjs` hash (`genSalt(10)`), and saves the `User` document in MongoDB.
@@ -257,7 +249,6 @@ Contributions are welcome.
 
 ## 📬 Contact
 
-- 📧 Email: chaitanyadeepthi2006@gmail.com
 - 🐞 Issues: Open a GitHub Issue
 
 ---
