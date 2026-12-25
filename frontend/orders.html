@@ -82,6 +82,17 @@
             `;
           }).join('');
 
+          const addr = order.shippingAddress;
+          const shippingHtml = addr && addr.fullName
+            ? `
+              <div class="card-body border-top">
+                <div class="small text-muted fw-semibold mb-1">Shipping Address</div>
+                <div>${escapeHtml(addr.fullName)} &middot; ${escapeHtml(addr.phone)}</div>
+                <div>${escapeHtml(addr.address)}, ${escapeHtml(addr.city)}, ${escapeHtml(addr.state)} - ${escapeHtml(addr.pincode)}</div>
+              </div>
+            `
+            : '';
+
           return `
             <div class="card shadow-sm mb-4">
               <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
@@ -104,6 +115,7 @@
                   <tbody>${rows}</tbody>
                 </table>
               </div>
+              ${shippingHtml}
               <div class="card-footer d-flex justify-content-end">
                 <h5 class="mb-0">Total: &#8377;${escapeHtml(order.totalAmount)}</h5>
               </div>

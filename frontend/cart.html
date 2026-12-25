@@ -99,6 +99,35 @@
                 <tbody>${rows}</tbody>
               </table>
             </div>
+            <div class="card-body border-top">
+              <h5 class="card-title mb-3">Shipping Address</h5>
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label for="shipping-fullName" class="form-label">Full Name</label>
+                  <input type="text" id="shipping-fullName" class="form-control" placeholder="e.g. Priya Sharma" required>
+                </div>
+                <div class="col-md-6">
+                  <label for="shipping-phone" class="form-label">Phone</label>
+                  <input type="tel" id="shipping-phone" class="form-control" placeholder="e.g. 9876543210" required>
+                </div>
+                <div class="col-12">
+                  <label for="shipping-address" class="form-label">Address</label>
+                  <input type="text" id="shipping-address" class="form-control" placeholder="Street, apartment, landmark" required>
+                </div>
+                <div class="col-md-4">
+                  <label for="shipping-city" class="form-label">City</label>
+                  <input type="text" id="shipping-city" class="form-control" placeholder="e.g. Bengaluru" required>
+                </div>
+                <div class="col-md-4">
+                  <label for="shipping-state" class="form-label">State</label>
+                  <input type="text" id="shipping-state" class="form-control" placeholder="e.g. Karnataka" required>
+                </div>
+                <div class="col-md-4">
+                  <label for="shipping-pincode" class="form-label">Pincode</label>
+                  <input type="text" id="shipping-pincode" class="form-control" placeholder="e.g. 560001" required>
+                </div>
+              </div>
+            </div>
             <div class="card-footer d-flex justify-content-between align-items-center">
               <h5 class="mb-0">Total: &#8377;${total}</h5>
               <button class="btn btn-success" onclick="checkout()">Proceed to Checkout</button>
@@ -165,12 +194,30 @@
         return;
       }
 
+      const shippingAddress = {
+        fullName: document.getElementById('shipping-fullName')?.value.trim() || '',
+        address: document.getElementById('shipping-address')?.value.trim() || '',
+        city: document.getElementById('shipping-city')?.value.trim() || '',
+        state: document.getElementById('shipping-state')?.value.trim() || '',
+        pincode: document.getElementById('shipping-pincode')?.value.trim() || '',
+        phone: document.getElementById('shipping-phone')?.value.trim() || ''
+      };
+
+      if (Object.values(shippingAddress).some(val => !val)) {
+        showCheckoutAlert('danger', 'Please fill in all shipping address fields before placing your order.');
+        return;
+      }
+
       document.getElementById('checkout-alert').innerHTML = '';
 
       try {
         const res = await fetch('http://localhost:5000/api/orders', {
           method: 'POST',
-          headers: { 'Authorization': `Bearer ${token}` }
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ shippingAddress })
         });
         const data = await res.json();
 

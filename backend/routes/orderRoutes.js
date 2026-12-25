@@ -38,10 +38,29 @@ router.post('/', authMiddleware, async (req, res) => {
 
     const totalAmount = orderItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
+    const { shippingAddress } = req.body || {};
+    const requiredFields = ['fullName', 'address', 'city', 'state', 'pincode', 'phone'];
+    const missingFields = requiredFields.filter(
+      field => !shippingAddress || typeof shippingAddress[field] !== 'string' || !shippingAddress[field].trim()
+    );
+    if (missingFields.length > 0) {
+      return res.status(400).json({ error: 'Please fill in all shipping address fields' });
+    }
+
+    const sanitizedAddress = {
+      fullName: shippingAddress.fullName.trim(),
+      address: shippingAddress.address.trim(),
+      city: shippingAddress.city.trim(),
+      state: shippingAddress.state.trim(),
+      pincode: shippingAddress.pincode.trim(),
+      phone: shippingAddress.phone.trim()
+    };
+
     const order = new Order({
       user: req.userId,
       items: orderItems,
-      totalAmount
+      totalAmount,
+      shippingAddress: sanitizedAddress
     });
 
     await order.save();
