@@ -1,6 +1,10 @@
 # ShopEase
 
+<div align="justify">
+
 ShopEase is a full-stack e-commerce web application built with Node.js, Express, MongoDB, HTML, and Bootstrap 5. It provides user authentication, a searchable product catalog with real product imagery, a persistent shopping cart, checkout with shipping address capture, and order history.
+
+</div>
 
 ## Features
 
@@ -13,7 +17,11 @@ ShopEase is a full-stack e-commerce web application built with Node.js, Express,
 
 ## How It Works (Total Process)
 
+<div align="justify">
+
 ShopEase follows a straightforward client–server flow where static Bootstrap 5 HTML pages communicate with the Express REST API, which persists all data in MongoDB:
+
+</div>
 
 1. **User Registration & Login (`register.html` / `login.html` → `/api/auth`)**
    - On registration, the frontend sends `{ name, email, password }` to `POST /api/auth/register`. The backend checks for duplicate emails, hashes the password with a salted `bcryptjs` hash (`genSalt(10)`), and saves the `User` document in MongoDB.
@@ -100,9 +108,17 @@ ShopEase/
 
 ## API Endpoints
 
+<div align="justify">
+
 Base URL: `http://localhost:5000`
 
+</div>
+
+<div align="justify">
+
 Protected routes require the header: `Authorization: Bearer <token>`
+
+</div>
 
 | Group | Method | Endpoint | Auth | Description |
 | --- | --- | --- | --- | --- |
@@ -134,7 +150,11 @@ npm install
 
 ### 3. Configure Environment Variables
 
+<div align="justify">
+
 Create `backend/.env` with the following variables:
+
+</div>
 
 ```env
 PORT=5000
@@ -148,23 +168,39 @@ JWT_SECRET=your_jwt_secret_here
 
 ### 4. Seed Sample Products
 
+<div align="justify">
+
 Run the idempotent seed script to insert/update 9 sample products (Electronics, Clothing, Accessories, and Home) with verified Unsplash product images:
+
+</div>
 
 ```bash
 node seedProducts.js
 ```
 
+<div align="justify">
+
 Re-running the script safely skips products that are already up to date and updates `imageUrl` if any existing product's image URL differs.
+
+</div>
 
 ### 5. Start the Backend Server
 
+<div align="justify">
+
 From inside `backend/`:
+
+</div>
 
 ```bash
 node server.js
 ```
 
+<div align="justify">
+
 You should see:
+
+</div>
 
 ```text
 Server running on http://localhost:5000
@@ -173,4 +209,8 @@ Connected to MongoDB (shopease)
 
 ### 6. Open the Frontend
 
+<div align="justify">
+
 Open `frontend/index.html` directly in your browser (or serve the `frontend/` folder with a static server such as VS Code Live Server). Register an account or log in to add items to your cart, adjust quantities, place orders with a shipping address, and view your order history.
+
+</div>
