@@ -10,6 +10,7 @@
   <nav class="navbar navbar-dark bg-dark px-4">
     <a class="navbar-brand fw-bold" href="index.html">ShopEase</a>
     <div id="nav-links" class="d-flex align-items-center gap-2">
+      <a class="btn btn-warning btn-sm" href="cart.html">Cart <span id="cart-badge" class="badge rounded-pill bg-danger ms-1 d-none">0</span></a>
       <a class="btn btn-outline-light btn-sm" href="index.html">Continue Shopping</a>
     </div>
   </nav>
@@ -21,11 +22,19 @@
   </div>
 
   <script>
+    function setCartBadge(count) {
+      const badge = document.getElementById('cart-badge');
+      if (!badge) return;
+      badge.textContent = count;
+      badge.classList.toggle('d-none', count <= 0);
+    }
+
     async function loadCart() {
       const token = localStorage.getItem('token');
       const container = document.getElementById('cart-content');
 
       if (!token) {
+        setCartBadge(0);
         container.innerHTML = '<div class="alert alert-warning">Please <a href="login.html">log in</a> to view your cart.</div>';
         return;
       }
@@ -37,14 +46,19 @@
         const cart = await res.json();
 
         if (!res.ok) {
+          setCartBadge(0);
           container.innerHTML = `<div class="alert alert-danger">${cart.error || 'Could not load cart.'}</div>`;
           return;
         }
 
         if (!cart.items || cart.items.length === 0) {
+          setCartBadge(0);
           container.innerHTML = '<div class="alert alert-info">Your cart is empty. <a href="index.html">Browse products</a></div>';
           return;
         }
+
+        const totalQty = cart.items.reduce((sum, item) => sum + (item.quantity || 0), 0);
+        setCartBadge(totalQty);
 
         let total = 0;
         const rows = cart.items.map(item => {
@@ -128,7 +142,7 @@
           headers: { 'Authorization': `Bearer ${token}` }
         });
         if (res.ok) {
-          loadCart();
+          await loadCart();
         }
       } catch (err) {
         alert('Could not remove item.');
@@ -179,7 +193,7 @@
       ordersLink.className = 'btn btn-outline-light btn-sm';
       ordersLink.href = 'orders.html';
       ordersLink.textContent = 'Orders';
-      navLinks.insertBefore(ordersLink, navLinks.firstChild);
+      navLinks.insertBefore(ordersLink, navLinks.lastElementChild);
     }
 
     loadCart();
