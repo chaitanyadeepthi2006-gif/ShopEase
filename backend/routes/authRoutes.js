@@ -17,10 +17,13 @@ router.post('/register', async (req, res) => {
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(password, salt);
 
-    const newUser = new User({ name, email, password: hashedPassword });
+    const newUser = new User({ name, email, password: hashedPassword, role: 'customer' });
     await newUser.save();
 
-    res.status(201).json({ message: 'User registered successfully' });
+    res.status(201).json({
+      message: 'User registered successfully',
+      user: { id: newUser._id, name: newUser.name, email: newUser.email, role: newUser.role }
+    });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -41,15 +44,16 @@ router.post('/login', async (req, res) => {
       return res.status(400).json({ error: 'Invalid email or password' });
     }
 
+    const role = user.role || 'customer';
     const token = jwt.sign(
-      { id: user._id },
+      { id: user._id, role },
       process.env.JWT_SECRET || 'shopease_secret_key',
       { expiresIn: '1d' }
     );
 
     res.json({
       token,
-      user: { id: user._id, name: user.name, email: user.email }
+      user: { id: user._id, name: user.name, email: user.email, role }
     });
   } catch (err) {
     res.status(500).json({ error: err.message });
