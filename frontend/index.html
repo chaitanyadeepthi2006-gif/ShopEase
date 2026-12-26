@@ -100,7 +100,7 @@
     <div id="nav-auth" class="d-flex align-items-center flex-wrap gap-2"></div>
   </nav>
 
-  <div class="container my-4 my-md-5">
+  <main class="shopease-main container my-4 my-md-5">
     <div id="alert-box"></div>
 
     <!-- Hero Banner -->
@@ -146,7 +146,7 @@
       </div>
     </div>
     <div id="product-list" class="row g-4"></div>
-  </div>
+  </main>
 
   <!-- Product Details Modal -->
   <div class="modal fade" id="productDetailsModal" tabindex="-1" aria-hidden="true">
@@ -236,6 +236,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/ui.js"></script>
   <script>
     const API_BASE = 'http://localhost:5000';
     let allProducts = [];
@@ -243,21 +244,7 @@
     let reviewsModalInstance = null;
     let detailsModalInstance = null;
 
-    const FALLBACK_IMAGE = 'data:image/svg+xml;base64,' + btoa(
-      '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400">' +
-      '<rect width="600" height="400" fill="#e2e8f0"/>' +
-      '<text x="300" y="210" font-family="Segoe UI, Arial, sans-serif" font-size="24" fill="#64748b" text-anchor="middle">No Image Available</text>' +
-      '</svg>'
-    );
-
-    function escapeHtml(value) {
-      return String(value ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
+    const { FALLBACK_IMAGE, escapeHtml, showToast, renderLoadingSpinner, renderEmptyState, renderFooter } = window.ShopEaseUI;
 
     function renderNavbar() {
       const navAuth = document.getElementById('nav-auth');
@@ -326,24 +313,7 @@
     }
 
     function showAlert(message, type = 'success') {
-      const alertBox = document.getElementById('alert-box');
-      alertBox.innerHTML = '';
-      const alertDiv = document.createElement('div');
-      alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
-      alertDiv.setAttribute('role', 'alert');
-
-      const span = document.createElement('span');
-      span.textContent = message;
-      alertDiv.appendChild(span);
-
-      const closeBtn = document.createElement('button');
-      closeBtn.type = 'button';
-      closeBtn.className = 'btn-close';
-      closeBtn.setAttribute('data-bs-dismiss', 'alert');
-      alertDiv.appendChild(closeBtn);
-
-      alertBox.appendChild(alertDiv);
-      setTimeout(() => { alertBox.innerHTML = ''; }, 2500);
+      showToast(message, type);
     }
 
     async function addToCart(productId, productName) {
@@ -541,25 +511,32 @@
       const container = document.getElementById('product-list');
 
       if (products.length === 0) {
-        container.innerHTML = '<p class="text-muted">No products found.</p>';
+        container.innerHTML = `<div class="col-12">${renderEmptyState({
+          icon: '&#128269;',
+          title: 'No matching products',
+          message: 'Try adjusting your search keywords, category, or sort filter.',
+          ctaText: '',
+          ctaHref: ''
+        })}</div>`;
         return;
       }
 
       container.innerHTML = products.map(product => {
         const isSaved = wishlistedIds.has(product._id);
+        const detailHref = `product.html?id=${encodeURIComponent(product._id)}`;
         return `
           <div class="col-md-4">
             <div class="card product-card h-100 shadow-sm overflow-hidden bg-white">
               <div class="position-relative">
-                <img
-                  src="${escapeHtml(product.imageUrl || FALLBACK_IMAGE)}"
-                  class="card-img-top product-clickable"
-                  alt="${escapeHtml(product.name)}"
-                  style="height: 200px; object-fit: cover;"
-                  data-id="${escapeHtml(product._id)}"
-                  onclick="openProductDetails(this.dataset.id)"
-                  onerror="this.onerror=null; this.src=FALLBACK_IMAGE;"
-                >
+                <a href="${detailHref}" class="d-block">
+                  <img
+                    src="${escapeHtml(product.imageUrl || FALLBACK_IMAGE)}"
+                    class="card-img-top product-clickable"
+                    alt="${escapeHtml(product.name)}"
+                    style="height: 200px; object-fit: cover;"
+                    onerror="this.onerror=null; this.src=FALLBACK_IMAGE;"
+                  >
+                </a>
                 <button
                   type="button"
                   class="btn rounded-circle shadow-sm wishlist-btn position-absolute top-0 end-0 m-2 ${isSaved ? 'active' : ''}"
@@ -570,11 +547,9 @@
                 >${isSaved ? '&#9829;' : '&#9825;'}</button>
               </div>
               <div class="card-body d-flex flex-column">
-                <h5
-                  class="card-title product-clickable product-title-link"
-                  data-id="${escapeHtml(product._id)}"
-                  onclick="openProductDetails(this.dataset.id)"
-                >${escapeHtml(product.name)}</h5>
+                <a href="${detailHref}" class="text-decoration-none text-dark">
+                  <h5 class="card-title product-clickable product-title-link">${escapeHtml(product.name)}</h5>
+                </a>
                 <p class="card-text text-muted small">${escapeHtml(product.description)}</p>
                 <p class="fw-bold text-teal mb-2">&#8377;${escapeHtml(product.price)}</p>
                 <span class="badge bg-light text-dark border align-self-start">${escapeHtml(product.category)}</span>
@@ -726,9 +701,13 @@
     });
 
     async function loadStorefront() {
+      renderFooter();
       reviewsModalInstance = new bootstrap.Modal(document.getElementById('reviewsModal'));
       detailsModalInstance = new bootstrap.Modal(document.getElementById('productDetailsModal'));
       renderNavbar();
+
+      const productList = document.getElementById('product-list');
+      productList.innerHTML = `<div class="col-12">${renderLoadingSpinner('Loading products...')}</div>`;
 
       try {
         await loadWishlistIds();

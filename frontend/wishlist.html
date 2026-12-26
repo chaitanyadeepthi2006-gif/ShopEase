@@ -62,38 +62,20 @@
     </div>
   </nav>
 
-  <div class="container my-5">
+  <main class="shopease-main container my-5">
     <div id="alert-box"></div>
     <h2 class="fw-bold mb-4">Your Wishlist</h2>
     <div id="wishlist-content"></div>
-  </div>
+  </main>
 
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/ui.js"></script>
   <script>
     const API_BASE = 'http://localhost:5000';
-    const FALLBACK_IMAGE = 'data:image/svg+xml;base64,' + btoa(
-      '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400">' +
-      '<rect width="600" height="400" fill="#e2e8f0"/>' +
-      '<text x="300" y="210" font-family="Segoe UI, Arial, sans-serif" font-size="24" fill="#64748b" text-anchor="middle">No Image Available</text>' +
-      '</svg>'
-    );
-
-    function escapeHtml(value) {
-      return String(value ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
+    const { FALLBACK_IMAGE, escapeHtml, showToast, renderLoadingSpinner, renderEmptyState, renderFooter } = window.ShopEaseUI;
 
     function showAlert(message, type = 'success') {
-      const box = document.getElementById('alert-box');
-      box.innerHTML = '';
-      const div = document.createElement('div');
-      div.className = `alert alert-${type}`;
-      div.textContent = message;
-      box.appendChild(div);
-      setTimeout(() => { box.innerHTML = ''; }, 2500);
+      showToast(message, type);
     }
 
     async function updateCartBadge() {
@@ -180,9 +162,17 @@
       const container = document.getElementById('wishlist-content');
 
       if (!token) {
-        container.innerHTML = '<div class="alert alert-warning">Please <a href="login.html" class="alert-link">log in</a> to view your wishlist.</div>';
+        container.innerHTML = renderEmptyState({
+          icon: '&#128274;',
+          title: 'Sign in to view your wishlist',
+          message: 'Save your favorite items and come back to them anytime.',
+          ctaText: 'Go to Login',
+          ctaHref: 'login.html'
+        });
         return;
       }
+
+      container.innerHTML = renderLoadingSpinner('Loading your wishlist...');
 
       try {
         const res = await fetch(`${API_BASE}/api/wishlist`, {
@@ -200,22 +190,34 @@
 
         const products = Array.isArray(data.products) ? data.products.filter(Boolean) : [];
         if (products.length === 0) {
-          container.innerHTML = '<div class="alert alert-info">Your wishlist is empty. <a href="index.html" class="alert-link">Browse products</a></div>';
+          container.innerHTML = renderEmptyState({
+            icon: '&#9825;',
+            title: 'Your wishlist is empty',
+            message: 'Tap the heart on any product to save it here for later.',
+            ctaText: 'Browse Products',
+            ctaHref: 'index.html'
+          });
           return;
         }
 
-        container.innerHTML = `<div class="row g-4">${products.map(product => `
+        container.innerHTML = `<div class="row g-4">${products.map(product => {
+          const detailHref = `product.html?id=${encodeURIComponent(product._id)}`;
+          return `
           <div class="col-md-4">
             <div class="card product-card h-100 shadow-sm overflow-hidden bg-white">
-              <img
-                src="${escapeHtml(product.imageUrl || FALLBACK_IMAGE)}"
-                class="card-img-top"
-                alt="${escapeHtml(product.name)}"
-                style="height: 200px; object-fit: cover;"
-                onerror="this.onerror=null; this.src=FALLBACK_IMAGE;"
-              >
+              <a href="${detailHref}" class="d-block">
+                <img
+                  src="${escapeHtml(product.imageUrl || FALLBACK_IMAGE)}"
+                  class="card-img-top"
+                  alt="${escapeHtml(product.name)}"
+                  style="height: 200px; object-fit: cover;"
+                  onerror="this.onerror=null; this.src=FALLBACK_IMAGE;"
+                >
+              </a>
               <div class="card-body d-flex flex-column">
-                <h5 class="card-title">${escapeHtml(product.name)}</h5>
+                <a href="${detailHref}" class="text-decoration-none text-dark">
+                  <h5 class="card-title">${escapeHtml(product.name)}</h5>
+                </a>
                 <p class="card-text text-muted small">${escapeHtml(product.description)}</p>
                 <p class="fw-bold text-teal mb-2">&#8377;${escapeHtml(product.price)}</p>
                 <span class="badge bg-light text-dark border align-self-start mb-3">${escapeHtml(product.category)}</span>
@@ -236,7 +238,8 @@
               </div>
             </div>
           </div>
-        `).join('')}</div>`;
+        `;
+        }).join('')}</div>`;
       } catch {
         container.innerHTML = '<div class="alert alert-danger">Could not connect to server.</div>';
       }
@@ -246,6 +249,7 @@
       document.getElementById('profile-nav-link').classList.remove('d-none');
     }
 
+    renderFooter();
     updateCartBadge();
     loadWishlist();
   </script>

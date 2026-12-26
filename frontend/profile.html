@@ -83,22 +83,16 @@
     </div>
   </nav>
 
-  <div class="container my-5" style="max-width: 720px;">
+  <main class="shopease-main container my-5" style="max-width: 720px;">
     <h2 class="fw-bold mb-4">My Profile</h2>
     <div id="profile-content"></div>
-  </div>
+  </main>
 
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/ui.js"></script>
   <script>
     const API_BASE = 'http://localhost:5000';
-
-    function escapeHtml(value) {
-      return String(value ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
+    const { escapeHtml, showToast, renderLoadingSpinner, renderEmptyState, renderFooter } = window.ShopEaseUI;
 
     function logout() {
       localStorage.removeItem('token');
@@ -138,9 +132,17 @@
       const container = document.getElementById('profile-content');
 
       if (!token || !rawUser) {
-        container.innerHTML = '<div class="alert alert-warning">Please <a href="login.html" class="alert-link">log in</a> to view your profile.</div>';
+        container.innerHTML = renderEmptyState({
+          icon: '&#128274;',
+          title: 'Sign in to view your profile',
+          message: 'Log in to see your account details, orders, and wishlist stats.',
+          ctaText: 'Go to Login',
+          ctaHref: 'login.html'
+        });
         return;
       }
+
+      container.innerHTML = renderLoadingSpinner('Loading your profile...');
 
       let user;
       try {
@@ -218,6 +220,7 @@
       `;
     }
 
+    renderFooter();
     updateCartBadge();
     loadProfile();
   </script>

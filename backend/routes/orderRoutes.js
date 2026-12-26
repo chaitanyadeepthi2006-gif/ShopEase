@@ -61,7 +61,8 @@ router.post('/', authMiddleware, async (req, res) => {
       }
       discount = Math.round(subtotal * 0.1 * 100) / 100;
     }
-    const totalAmount = Math.round((subtotal - discount) * 100) / 100;
+    const deliveryFee = subtotal > 999 ? 0 : 49;
+    const totalAmount = Math.round((subtotal - discount + deliveryFee) * 100) / 100;
 
     const sanitizedAddress = {
       fullName: shippingAddress.fullName.trim(),
@@ -98,6 +99,8 @@ router.post('/', authMiddleware, async (req, res) => {
       message: 'Order placed successfully!',
       order,
       payment,
+      subtotal,
+      deliveryFee,
       discount,
       couponCode: normalizedCode || null
     });
