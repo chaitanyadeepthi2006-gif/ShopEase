@@ -158,15 +158,7 @@
         </div>
         <div class="modal-body p-4">
           <div class="row g-4 align-items-center">
-            <div class="col-md-6">
-              <img
-                id="details-img"
-                alt="Product image"
-                class="w-100 rounded border d-none"
-                style="height: 280px; object-fit: cover;"
-                onerror="this.onerror=null; this.src=FALLBACK_IMAGE;"
-              >
-            </div>
+            <div class="col-md-6" id="details-img-container"></div>
             <div class="col-md-6 d-flex flex-column">
               <div class="d-flex flex-wrap gap-2 mb-2">
                 <span id="details-category" class="badge bg-light text-dark border"></span>
@@ -325,8 +317,8 @@
     async function addToCart(productId, productName) {
       const token = localStorage.getItem('token');
       if (!token) {
-        showToast('Please log in to add items to your cart.', 'warning', {
-          text: 'Log in',
+        showToast('Please log in first to add items to your cart.', 'warning', {
+          text: 'Login',
           href: 'login.html'
         });
         return;
@@ -381,7 +373,7 @@
       const token = localStorage.getItem('token');
       if (!token) {
         showToast('Please log in to save items to your wishlist.', 'warning', {
-          text: 'Log in',
+          text: 'Login',
           href: 'login.html'
         });
         return;
@@ -459,16 +451,25 @@
       if (!product) return;
 
       document.getElementById('detailsModalTitle').textContent = product.name;
-      const img = document.getElementById('details-img');
+      const imgContainer = document.getElementById('details-img-container');
+      imgContainer.innerHTML = '';
       const validUrl = product.imageUrl && String(product.imageUrl).trim();
       if (validUrl) {
+        const img = document.createElement('img');
+        img.id = 'details-img';
         img.src = validUrl;
         img.alt = product.name;
-        img.classList.remove('d-none');
+        img.className = 'w-100 rounded border';
+        img.style.height = '280px';
+        img.style.objectFit = 'cover';
+        img.onerror = function () {
+          this.onerror = null;
+          this.src = FALLBACK_IMAGE;
+        };
+        imgContainer.appendChild(img);
+        imgContainer.classList.remove('d-none');
       } else {
-        img.removeAttribute('src');
-        img.alt = '';
-        img.classList.add('d-none');
+        imgContainer.classList.add('d-none');
       }
       document.getElementById('details-category').textContent = product.category || 'General';
       applyStockBadge(document.getElementById('details-stock-badge'), product.stock);
@@ -731,10 +732,8 @@
       reviewsModalInstance = new bootstrap.Modal(document.getElementById('reviewsModal'));
       const detailsEl = document.getElementById('productDetailsModal');
       detailsEl.addEventListener('hidden.bs.modal', () => {
-        const img = document.getElementById('details-img');
-        img.removeAttribute('src');
-        img.alt = 'Product image';
-        img.classList.add('d-none');
+        const imgContainer = document.getElementById('details-img-container');
+        if (imgContainer) imgContainer.innerHTML = '';
       });
       detailsModalInstance = new bootstrap.Modal(detailsEl);
       renderNavbar();

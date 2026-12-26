@@ -106,28 +106,38 @@
         color: #0d9488;
       }
       .se-toast-success {
-        background-color: #0d9488;
-        color: #ffffff;
+        --bs-toast-bg: #0f766e;
+        --bs-toast-color: #ffffff;
+        background-color: #0f766e !important;
+        color: #ffffff !important;
       }
       .se-toast-error,
       .se-toast-danger {
-        background-color: #dc2626;
-        color: #ffffff;
+        --bs-toast-bg: #b91c1c;
+        --bs-toast-color: #ffffff;
+        background-color: #b91c1c !important;
+        color: #ffffff !important;
       }
       .se-toast-info {
-        background-color: #334155;
-        color: #ffffff;
+        --bs-toast-bg: #1e293b;
+        --bs-toast-color: #ffffff;
+        background-color: #1e293b !important;
+        color: #ffffff !important;
+        border-left: 4px solid #0d9488 !important;
       }
       .se-toast-warning {
-        background-color: #d97706;
-        color: #ffffff;
+        --bs-toast-bg: #1e293b;
+        --bs-toast-color: #ffffff;
+        background-color: #1e293b !important;
+        color: #ffffff !important;
+        border-left: 4px solid #f59e0b !important;
       }
       .se-toast-action {
-        color: #ffffff;
+        color: #ffffff !important;
         background-color: rgba(255, 255, 255, 0.2);
-        border: 1px solid rgba(255, 255, 255, 0.45);
+        border: 1px solid rgba(255, 255, 255, 0.55);
         border-radius: 0.375rem;
-        padding: 0.15rem 0.55rem;
+        padding: 0.15rem 0.6rem;
         font-size: 0.8rem;
         font-weight: 600;
         text-decoration: none;
