@@ -5,13 +5,56 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Your Cart - ShopEase</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --se-teal: #0d9488;
+      --se-teal-hover: #0f766e;
+      --se-teal-soft: #f0fdfa;
+      --se-border: #e2e8f0;
+    }
+    body {
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .navbar-store {
+      background-color: #ffffff;
+      border-bottom: 1px solid var(--se-border);
+    }
+    .btn-teal {
+      background-color: var(--se-teal);
+      border-color: var(--se-teal);
+      color: #ffffff;
+    }
+    .btn-teal:hover,
+    .btn-teal:focus {
+      background-color: var(--se-teal-hover);
+      border-color: var(--se-teal-hover);
+      color: #ffffff;
+    }
+    .btn-outline-teal {
+      color: var(--se-teal);
+      border-color: var(--se-teal);
+      background-color: transparent;
+    }
+    .btn-outline-teal:hover,
+    .btn-outline-teal:focus {
+      background-color: var(--se-teal-soft);
+      border-color: var(--se-teal-hover);
+      color: var(--se-teal-hover);
+    }
+    .form-control:focus,
+    .form-select:focus {
+      border-color: var(--se-teal);
+      box-shadow: 0 0 0 0.2rem rgba(13, 148, 136, 0.18);
+    }
+  </style>
 </head>
-<body class="bg-light">
-  <nav class="navbar navbar-dark bg-dark px-4">
-    <a class="navbar-brand fw-bold" href="index.html">ShopEase</a>
+<body>
+  <nav class="navbar navbar-store px-4 py-3">
+    <a class="navbar-brand fw-bold text-dark" href="index.html">ShopEase</a>
     <div id="nav-links" class="d-flex align-items-center gap-2">
-      <a class="btn btn-warning btn-sm" href="cart.html">Cart <span id="cart-badge" class="badge rounded-pill bg-danger ms-1 d-none">0</span></a>
-      <a class="btn btn-outline-light btn-sm" href="index.html">Continue Shopping</a>
+      <a class="btn btn-outline-teal btn-sm" href="cart.html">Cart <span id="cart-badge" class="badge rounded-pill bg-danger ms-1 d-none">0</span></a>
+      <a class="btn btn-outline-secondary btn-sm" href="index.html">Continue Shopping</a>
     </div>
   </nav>
 
@@ -128,9 +171,26 @@
                 </div>
               </div>
             </div>
+            <div class="card-body border-top">
+              <h5 class="card-title mb-3">Payment Method</h5>
+              <div class="d-flex flex-wrap gap-3">
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" name="paymentMethod" id="pay-upi" value="UPI" checked>
+                  <label class="form-check-label" for="pay-upi">UPI</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" name="paymentMethod" id="pay-card" value="Card">
+                  <label class="form-check-label" for="pay-card">Card</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" name="paymentMethod" id="pay-cod" value="COD">
+                  <label class="form-check-label" for="pay-cod">Cash on Delivery</label>
+                </div>
+              </div>
+            </div>
             <div class="card-footer d-flex justify-content-between align-items-center">
               <h5 class="mb-0">Total: &#8377;${total}</h5>
-              <button class="btn btn-success" onclick="checkout()">Proceed to Checkout</button>
+              <button class="btn btn-teal" onclick="checkout()">Proceed to Checkout</button>
             </div>
           </div>
         `;
@@ -208,6 +268,9 @@
         return;
       }
 
+      const paymentMethodEl = document.querySelector('input[name="paymentMethod"]:checked');
+      const paymentMethod = paymentMethodEl ? paymentMethodEl.value : 'COD';
+
       document.getElementById('checkout-alert').innerHTML = '';
 
       try {
@@ -217,7 +280,7 @@
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${token}`
           },
-          body: JSON.stringify({ shippingAddress })
+          body: JSON.stringify({ shippingAddress, paymentMethod })
         });
         const data = await res.json();
 
@@ -227,7 +290,8 @@
         }
 
         const total = data.order ? data.order.totalAmount : '';
-        showCheckoutAlert('success', `${data.message || 'Order placed successfully!'} Order total: ₹${total}`);
+        const payInfo = data.payment ? ` | Payment: ${data.payment.method} (${data.payment.status})` : '';
+        showCheckoutAlert('success', `${data.message || 'Order placed successfully!'} Order total: ₹${total}${payInfo}`);
         await loadCart();
       } catch (err) {
         showCheckoutAlert('danger', 'Could not connect to server.');
@@ -236,8 +300,14 @@
 
     if (localStorage.getItem('token')) {
       const navLinks = document.getElementById('nav-links');
+      const wishlistLink = document.createElement('a');
+      wishlistLink.className = 'btn btn-outline-secondary btn-sm';
+      wishlistLink.href = 'wishlist.html';
+      wishlistLink.textContent = 'Wishlist';
+      navLinks.insertBefore(wishlistLink, navLinks.firstChild);
+
       const ordersLink = document.createElement('a');
-      ordersLink.className = 'btn btn-outline-light btn-sm';
+      ordersLink.className = 'btn btn-outline-secondary btn-sm';
       ordersLink.href = 'orders.html';
       ordersLink.textContent = 'Orders';
       navLinks.insertBefore(ordersLink, navLinks.lastElementChild);

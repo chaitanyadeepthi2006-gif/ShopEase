@@ -3,6 +3,9 @@ const router = express.Router();
 const jwt = require('jsonwebtoken');
 const Cart = require('../models/Cart');
 const Order = require('../models/Order');
+const Payment = require('../models/Payment');
+
+const ALLOWED_PAYMENT_METHODS = ['UPI', 'Card', 'COD'];
 
 // Middleware to verify JWT token
 function authMiddleware(req, res, next) {
@@ -38,13 +41,16 @@ router.post('/', authMiddleware, async (req, res) => {
 
     const totalAmount = orderItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
-    const { shippingAddress } = req.body || {};
+    const { shippingAddress, paymentMethod = 'COD' } = req.body || {};
     const requiredFields = ['fullName', 'address', 'city', 'state', 'pincode', 'phone'];
     const missingFields = requiredFields.filter(
       field => !shippingAddress || typeof shippingAddress[field] !== 'string' || !shippingAddress[field].trim()
     );
     if (missingFields.length > 0) {
       return res.status(400).json({ error: 'Please fill in all shipping address fields' });
+    }
+    if (!ALLOWED_PAYMENT_METHODS.includes(paymentMethod)) {
+      return res.status(400).json({ error: 'Payment method must be UPI, Card, or COD' });
     }
 
     const sanitizedAddress = {
@@ -65,11 +71,20 @@ router.post('/', authMiddleware, async (req, res) => {
 
     await order.save();
 
+    const payment = new Payment({
+      orderId: order._id,
+      userId: req.userId,
+      amount: totalAmount,
+      method: paymentMethod,
+      status: paymentMethod === 'COD' ? 'Pending' : 'Paid'
+    });
+    await payment.save();
+
     // Clear the user's cart after placing the order
     cart.items = [];
     await cart.save();
 
-    res.status(201).json({ message: 'Order placed successfully!', order });
+    res.status(201).json({ message: 'Order placed successfully!', order, payment });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

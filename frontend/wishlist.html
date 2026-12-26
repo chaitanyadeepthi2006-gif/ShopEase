@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your Wishlist - ShopEase</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --se-teal: #0d9488;
+      --se-teal-hover: #0f766e;
+      --se-teal-soft: #f0fdfa;
+      --se-border: #e2e8f0;
+    }
+    body {
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .navbar-store {
+      background-color: #ffffff;
+      border-bottom: 1px solid var(--se-border);
+    }
+    .btn-teal {
+      background-color: var(--se-teal);
+      border-color: var(--se-teal);
+      color: #ffffff;
+    }
+    .btn-teal:hover,
+    .btn-teal:focus {
+      background-color: var(--se-teal-hover);
+      border-color: var(--se-teal-hover);
+      color: #ffffff;
+    }
+    .btn-outline-teal {
+      color: var(--se-teal);
+      border-color: var(--se-teal);
+      background-color: transparent;
+    }
+    .btn-outline-teal:hover,
+    .btn-outline-teal:focus {
+      background-color: var(--se-teal-soft);
+      border-color: var(--se-teal-hover);
+      color: var(--se-teal-hover);
+    }
+    .text-teal {
+      color: var(--se-teal);
+    }
+    .product-card {
+      border: 1px solid var(--se-border);
+      border-radius: 0.75rem;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-store px-4 py-3">
+    <a class="navbar-brand fw-bold text-dark" href="index.html">ShopEase</a>
+    <div class="d-flex align-items-center gap-2">
+      <a class="btn btn-outline-teal btn-sm" href="cart.html">Cart <span id="cart-badge" class="badge rounded-pill bg-danger ms-1 d-none">0</span></a>
+      <a class="btn btn-outline-secondary btn-sm" href="orders.html">Orders</a>
+      <a class="btn btn-outline-secondary btn-sm" href="index.html">Continue Shopping</a>
+    </div>
+  </nav>
+
+  <div class="container my-5">
+    <div id="alert-box"></div>
+    <h2 class="fw-bold mb-4">Your Wishlist</h2>
+    <div id="wishlist-content"></div>
+  </div>
+
+  <script>
+    const API_BASE = 'http://localhost:5000';
+    const FALLBACK_IMAGE = 'data:image/svg+xml;base64,' + btoa(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400">' +
+      '<rect width="600" height="400" fill="#e2e8f0"/>' +
+      '<text x="300" y="210" font-family="Segoe UI, Arial, sans-serif" font-size="24" fill="#64748b" text-anchor="middle">No Image Available</text>' +
+      '</svg>'
+    );
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showAlert(message, type = 'success') {
+      const box = document.getElementById('alert-box');
+      box.innerHTML = '';
+      const div = document.createElement('div');
+      div.className = `alert alert-${type}`;
+      div.textContent = message;
+      box.appendChild(div);
+      setTimeout(() => { box.innerHTML = ''; }, 2500);
+    }
+
+    async function updateCartBadge() {
+      const badge = document.getElementById('cart-badge');
+      if (!badge) return;
+
+      const token = localStorage.getItem('token');
+      if (!token) {
+        badge.textContent = '0';
+        badge.classList.add('d-none');
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/api/cart`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (!res.ok) {
+          badge.textContent = '0';
+          badge.classList.add('d-none');
+          return;
+        }
+        const cart = await res.json();
+        const count = Array.isArray(cart.items)
+          ? cart.items.reduce((sum, item) => sum + (item.quantity || 0), 0)
+          : 0;
+        badge.textContent = count;
+        badge.classList.toggle('d-none', count <= 0);
+      } catch {
+        badge.textContent = '0';
+        badge.classList.add('d-none');
+      }
+    }
+
+    async function addToCart(productId, productName) {
+      const token = localStorage.getItem('token');
+      if (!token) return;
+
+      try {
+        const res = await fetch(`${API_BASE}/api/cart/add`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ productId, quantity: 1 })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          showAlert(`Added "${productName}" to your cart!`);
+          updateCartBadge();
+        } else {
+          showAlert(data.error || 'Could not add item to cart.', 'danger');
+        }
+      } catch {
+        showAlert('Could not connect to server.', 'danger');
+      }
+    }
+
+    async function removeFromWishlist(productId, productName) {
+      const token = localStorage.getItem('token');
+      if (!token) return;
+
+      try {
+        const res = await fetch(`${API_BASE}/api/wishlist/toggle`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ productId })
+        });
+        if (res.ok) {
+          showAlert(`Removed "${productName}" from your wishlist.`, 'info');
+          await loadWishlist();
+        }
+      } catch {
+        showAlert('Could not update wishlist.', 'danger');
+      }
+    }
+
+    async function loadWishlist() {
+      const token = localStorage.getItem('token');
+      const container = document.getElementById('wishlist-content');
+
+      if (!token) {
+        container.innerHTML = '<div class="alert alert-warning">Please <a href="login.html" class="alert-link">log in</a> to view your wishlist.</div>';
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/api/wishlist`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          container.innerHTML = '';
+          const errDiv = document.createElement('div');
+          errDiv.className = 'alert alert-danger';
+          errDiv.textContent = data.error || 'Could not load wishlist.';
+          container.appendChild(errDiv);
+          return;
+        }
+
+        const products = Array.isArray(data.products) ? data.products.filter(Boolean) : [];
+        if (products.length === 0) {
+          container.innerHTML = '<div class="alert alert-info">Your wishlist is empty. <a href="index.html" class="alert-link">Browse products</a></div>';
+          return;
+        }
+
+        container.innerHTML = `<div class="row g-4">${products.map(product => `
+          <div class="col-md-4">
+            <div class="card product-card h-100 shadow-sm overflow-hidden bg-white">
+              <img
+                src="${escapeHtml(product.imageUrl || FALLBACK_IMAGE)}"
+                class="card-img-top"
+                alt="${escapeHtml(product.name)}"
+                style="height: 200px; object-fit: cover;"
+                onerror="this.onerror=null; this.src=FALLBACK_IMAGE;"
+              >
+              <div class="card-body d-flex flex-column">
+                <h5 class="card-title">${escapeHtml(product.name)}</h5>
+                <p class="card-text text-muted small">${escapeHtml(product.description)}</p>
+                <p class="fw-bold text-teal mb-2">&#8377;${escapeHtml(product.price)}</p>
+                <span class="badge bg-light text-dark border align-self-start mb-3">${escapeHtml(product.category)}</span>
+                <div class="d-flex gap-2 mt-auto">
+                  <button
+                    class="btn btn-teal btn-sm flex-grow-1"
+                    data-id="${escapeHtml(product._id)}"
+                    data-name="${escapeHtml(product.name)}"
+                    onclick="addToCart(this.dataset.id, this.dataset.name)"
+                  >Add to Cart</button>
+                  <button
+                    class="btn btn-outline-danger btn-sm"
+                    data-id="${escapeHtml(product._id)}"
+                    data-name="${escapeHtml(product.name)}"
+                    onclick="removeFromWishlist(this.dataset.id, this.dataset.name)"
+                  >&#9829; Remove</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `).join('')}</div>`;
+      } catch {
+        container.innerHTML = '<div class="alert alert-danger">Could not connect to server.</div>';
+      }
+    }
+
+    updateCartBadge();
+    loadWishlist();
+  </script>
+</body>
+</html>

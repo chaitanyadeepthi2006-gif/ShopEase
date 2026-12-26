@@ -5,16 +5,85 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ShopEase - Online Store</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --se-teal: #0d9488;
+      --se-teal-hover: #0f766e;
+      --se-teal-soft: #f0fdfa;
+      --se-border: #e2e8f0;
+    }
+    body {
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .navbar-store {
+      background-color: #ffffff;
+      border-bottom: 1px solid var(--se-border);
+    }
+    .btn-teal {
+      background-color: var(--se-teal);
+      border-color: var(--se-teal);
+      color: #ffffff;
+    }
+    .btn-teal:hover,
+    .btn-teal:focus {
+      background-color: var(--se-teal-hover);
+      border-color: var(--se-teal-hover);
+      color: #ffffff;
+    }
+    .btn-outline-teal {
+      color: var(--se-teal);
+      border-color: var(--se-teal);
+      background-color: transparent;
+    }
+    .btn-outline-teal:hover,
+    .btn-outline-teal:focus {
+      background-color: var(--se-teal-soft);
+      border-color: var(--se-teal-hover);
+      color: var(--se-teal-hover);
+    }
+    .text-teal {
+      color: var(--se-teal);
+    }
+    .product-card {
+      border: 1px solid var(--se-border);
+      border-radius: 0.75rem;
+    }
+    .wishlist-btn {
+      width: 36px;
+      height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      line-height: 1;
+      background-color: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--se-border);
+      color: #64748b;
+    }
+    .wishlist-btn:hover {
+      background-color: #ffffff;
+      color: #dc2626;
+    }
+    .wishlist-btn.active {
+      color: #dc2626;
+    }
+    .form-control:focus,
+    .form-select:focus {
+      border-color: var(--se-teal);
+      box-shadow: 0 0 0 0.2rem rgba(13, 148, 136, 0.18);
+    }
+  </style>
 </head>
-<body class="bg-light">
-  <nav class="navbar navbar-dark bg-dark px-4">
-    <a class="navbar-brand fw-bold" href="index.html">ShopEase</a>
-    <div id="nav-auth" class="d-flex align-items-center gap-2"></div>
+<body>
+  <nav class="navbar navbar-store px-4 py-3">
+    <a class="navbar-brand fw-bold text-dark" href="index.html">ShopEase</a>
+    <div id="nav-auth" class="d-flex align-items-center flex-wrap gap-2"></div>
   </nav>
 
   <div class="container my-5">
     <div id="alert-box"></div>
-    <h2 class="mb-4">Featured Products</h2>
+    <h2 class="fw-bold mb-4">Featured Products</h2>
     <div class="row g-2 mb-4">
       <div class="col-md-8">
         <input
@@ -34,23 +103,97 @@
     <div id="product-list" class="row g-4"></div>
   </div>
 
+  <!-- Reviews Modal -->
+  <div class="modal fade" id="reviewsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header border-bottom">
+          <div>
+            <h5 class="modal-title fw-semibold mb-0" id="reviewsModalTitle">Product Reviews</h5>
+            <small class="text-muted" id="reviewsSummary"></small>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div id="reviews-alert"></div>
+          <div id="reviews-list" class="mb-3">
+            <p class="text-muted small mb-0">Loading reviews...</p>
+          </div>
+          <div id="review-form-container" class="border-top pt-3">
+            <h6 class="fw-semibold mb-2">Write a Review</h6>
+            <form id="review-form">
+              <input type="hidden" id="review-product-id">
+              <div class="mb-2">
+                <label for="review-rating" class="form-label small mb-1">Rating</label>
+                <select id="review-rating" class="form-select form-select-sm" required>
+                  <option value="5">5 &mdash; Excellent</option>
+                  <option value="4">4 &mdash; Good</option>
+                  <option value="3">3 &mdash; Average</option>
+                  <option value="2">2 &mdash; Fair</option>
+                  <option value="1">1 &mdash; Poor</option>
+                </select>
+              </div>
+              <div class="mb-2">
+                <label for="review-comment" class="form-label small mb-1">Comment</label>
+                <textarea id="review-comment" class="form-control form-control-sm" rows="2" placeholder="Share your thoughts about this product..." required></textarea>
+              </div>
+              <button type="submit" class="btn btn-teal btn-sm">Submit Review</button>
+            </form>
+          </div>
+          <div id="review-login-prompt" class="border-top pt-3 d-none">
+            <div class="alert alert-light border small mb-0">
+              Please <a href="login.html" class="text-teal fw-semibold">log in</a> to submit a review.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
   <script>
+    const API_BASE = 'http://localhost:5000';
+    let allProducts = [];
+    let wishlistedIds = new Set();
+    let reviewsModalInstance = null;
+
+    const FALLBACK_IMAGE = 'data:image/svg+xml;base64,' + btoa(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400">' +
+      '<rect width="600" height="400" fill="#e2e8f0"/>' +
+      '<text x="300" y="210" font-family="Segoe UI, Arial, sans-serif" font-size="24" fill="#64748b" text-anchor="middle">No Image Available</text>' +
+      '</svg>'
+    );
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     function renderNavbar() {
       const navAuth = document.getElementById('nav-auth');
       const userStr = localStorage.getItem('user');
 
       if (userStr) {
         const user = JSON.parse(userStr);
+        const adminLink = user.role === 'admin'
+          ? '<a class="btn btn-outline-teal btn-sm" href="admin.html">Admin</a>'
+          : '';
         navAuth.innerHTML = `
-          <span class="text-light me-2">Hi, ${user.name}</span>
-          <a class="btn btn-warning btn-sm" href="cart.html">Cart <span id="cart-badge" class="badge rounded-pill bg-danger ms-1 d-none">0</span></a>
-          <a class="btn btn-outline-light btn-sm" href="orders.html">Orders</a>
-          <button class="btn btn-outline-light btn-sm" onclick="logout()">Logout</button>
+          <span class="text-muted small me-1">Hi, ${escapeHtml(user.name)}</span>
+          ${adminLink}
+          <a class="btn btn-outline-secondary btn-sm" href="wishlist.html">Wishlist</a>
+          <a class="btn btn-outline-teal btn-sm" href="cart.html">Cart <span id="cart-badge" class="badge rounded-pill bg-danger ms-1 d-none">0</span></a>
+          <a class="btn btn-outline-secondary btn-sm" href="orders.html">Orders</a>
+          <button class="btn btn-outline-secondary btn-sm" onclick="logout()">Logout</button>
         `;
       } else {
         navAuth.innerHTML = `
-          <a class="btn btn-outline-light btn-sm" href="login.html">Login</a>
-          <a class="btn btn-primary btn-sm" href="register.html">Register</a>
+          <a class="btn btn-outline-secondary btn-sm" href="login.html">Login</a>
+          <a class="btn btn-teal btn-sm" href="register.html">Register</a>
         `;
       }
       updateCartBadge();
@@ -68,7 +211,7 @@
       }
 
       try {
-        const res = await fetch('http://localhost:5000/api/cart', {
+        const res = await fetch(`${API_BASE}/api/cart`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         if (!res.ok) {
@@ -91,16 +234,30 @@
     function logout() {
       localStorage.removeItem('token');
       localStorage.removeItem('user');
+      wishlistedIds = new Set();
       renderNavbar();
+      filterProducts();
     }
 
     function showAlert(message, type = 'success') {
       const alertBox = document.getElementById('alert-box');
-      alertBox.innerHTML = `<div class="alert alert-${type} alert-dismissible fade show" role="alert">
-        ${message}
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-      </div>`;
-      setTimeout(() => alertBox.innerHTML = '', 2500);
+      alertBox.innerHTML = '';
+      const alertDiv = document.createElement('div');
+      alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+      alertDiv.setAttribute('role', 'alert');
+
+      const span = document.createElement('span');
+      span.textContent = message;
+      alertDiv.appendChild(span);
+
+      const closeBtn = document.createElement('button');
+      closeBtn.type = 'button';
+      closeBtn.className = 'btn-close';
+      closeBtn.setAttribute('data-bs-dismiss', 'alert');
+      alertDiv.appendChild(closeBtn);
+
+      alertBox.appendChild(alertDiv);
+      setTimeout(() => { alertBox.innerHTML = ''; }, 2500);
     }
 
     async function addToCart(productId, productName) {
@@ -111,7 +268,7 @@
       }
 
       try {
-        const res = await fetch('http://localhost:5000/api/cart/add', {
+        const res = await fetch(`${API_BASE}/api/cart/add`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -132,27 +289,87 @@
       }
     }
 
-    let allProducts = [];
+    async function loadWishlistIds() {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        wishlistedIds = new Set();
+        return;
+      }
 
-    const FALLBACK_IMAGE = 'data:image/svg+xml;base64,' + btoa(
-      '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400">' +
-      '<rect width="600" height="400" fill="#e2e8f0"/>' +
-      '<text x="300" y="210" font-family="Segoe UI, Arial, sans-serif" font-size="24" fill="#64748b" text-anchor="middle">No Image Available</text>' +
-      '</svg>'
-    );
-
-    function escapeHtml(value) {
-      return String(value ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+      try {
+        const res = await fetch(`${API_BASE}/api/wishlist`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        const products = Array.isArray(data.products) ? data.products : [];
+        wishlistedIds = new Set(products.map(p => (typeof p === 'object' ? p._id : p)));
+      } catch {
+        wishlistedIds = new Set();
+      }
     }
 
-    function populateCategories(products) {
+    async function toggleWishlist(productId, productName, btnEl) {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        showAlert('Please log in first to save items to your wishlist.', 'warning');
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/api/wishlist/toggle`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ productId })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showAlert(data.error || 'Could not update wishlist.', 'danger');
+          return;
+        }
+
+        if (data.wishlisted) {
+          wishlistedIds.add(productId);
+          btnEl.classList.add('active');
+          btnEl.innerHTML = '&#9829;';
+          btnEl.title = 'Remove from wishlist';
+          showAlert(`Saved "${productName}" to your wishlist.`);
+        } else {
+          wishlistedIds.delete(productId);
+          btnEl.classList.remove('active');
+          btnEl.innerHTML = '&#9825;';
+          btnEl.title = 'Add to wishlist';
+          showAlert(`Removed "${productName}" from your wishlist.`, 'info');
+        }
+      } catch {
+        showAlert('Could not connect to server.', 'danger');
+      }
+    }
+
+    async function populateCategories(fallbackProducts = []) {
       const select = document.getElementById('category-filter');
-      const categories = [...new Set(products.map(p => p.category).filter(Boolean))].sort();
+      const currentValue = select.value;
+      let categories = [];
+
+      try {
+        const res = await fetch(`${API_BASE}/api/categories`);
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data)) {
+            categories = data.map(c => c.name).filter(Boolean);
+          }
+        }
+      } catch {
+        // Fall back to product categories below
+      }
+
+      if (categories.length === 0) {
+        categories = [...new Set(fallbackProducts.map(p => p.category).filter(Boolean))].sort();
+      }
+
       select.innerHTML = '<option value="">All Categories</option>';
       categories.forEach(category => {
         const option = document.createElement('option');
@@ -160,6 +377,9 @@
         option.textContent = category;
         select.appendChild(option);
       });
+      if (currentValue && categories.includes(currentValue)) {
+        select.value = currentValue;
+      }
     }
 
     function renderProducts(products) {
@@ -170,29 +390,53 @@
         return;
       }
 
-      container.innerHTML = products.map(product => `
-        <div class="col-md-4">
-          <div class="card h-100 shadow-sm overflow-hidden">
-            <img
-              src="${escapeHtml(product.imageUrl || FALLBACK_IMAGE)}"
-              class="card-img-top"
-              alt="${escapeHtml(product.name)}"
-              style="height: 200px; object-fit: cover;"
-              onerror="this.onerror=null; this.src=FALLBACK_IMAGE;"
-            >
-            <div class="card-body d-flex flex-column">
-              <h5 class="card-title">${escapeHtml(product.name)}</h5>
-              <p class="card-text text-muted">${escapeHtml(product.description)}</p>
-              <p class="fw-bold text-primary">&#8377;${escapeHtml(product.price)}</p>
-              <span class="badge bg-secondary align-self-start">${escapeHtml(product.category)}</span>
-              <p class="small text-muted mt-2">In stock: ${escapeHtml(product.stock)}</p>
-              <button class="btn btn-primary mt-auto" data-id="${escapeHtml(product._id)}" data-name="${escapeHtml(product.name)}" onclick="addToCart(this.dataset.id, this.dataset.name)">
-                Add to Cart
-              </button>
+      container.innerHTML = products.map(product => {
+        const isSaved = wishlistedIds.has(product._id);
+        return `
+          <div class="col-md-4">
+            <div class="card product-card h-100 shadow-sm overflow-hidden bg-white">
+              <div class="position-relative">
+                <img
+                  src="${escapeHtml(product.imageUrl || FALLBACK_IMAGE)}"
+                  class="card-img-top"
+                  alt="${escapeHtml(product.name)}"
+                  style="height: 200px; object-fit: cover;"
+                  onerror="this.onerror=null; this.src=FALLBACK_IMAGE;"
+                >
+                <button
+                  type="button"
+                  class="btn rounded-circle shadow-sm wishlist-btn position-absolute top-0 end-0 m-2 ${isSaved ? 'active' : ''}"
+                  title="${isSaved ? 'Remove from wishlist' : 'Add to wishlist'}"
+                  data-id="${escapeHtml(product._id)}"
+                  data-name="${escapeHtml(product.name)}"
+                  onclick="toggleWishlist(this.dataset.id, this.dataset.name, this)"
+                >${isSaved ? '&#9829;' : '&#9825;'}</button>
+              </div>
+              <div class="card-body d-flex flex-column">
+                <h5 class="card-title">${escapeHtml(product.name)}</h5>
+                <p class="card-text text-muted small">${escapeHtml(product.description)}</p>
+                <p class="fw-bold text-teal mb-2">&#8377;${escapeHtml(product.price)}</p>
+                <span class="badge bg-light text-dark border align-self-start">${escapeHtml(product.category)}</span>
+                <p class="small text-muted mt-2 mb-3">In stock: ${escapeHtml(product.stock)}</p>
+                <div class="d-flex gap-2 mt-auto">
+                  <button
+                    class="btn btn-teal btn-sm flex-grow-1"
+                    data-id="${escapeHtml(product._id)}"
+                    data-name="${escapeHtml(product.name)}"
+                    onclick="addToCart(this.dataset.id, this.dataset.name)"
+                  >Add to Cart</button>
+                  <button
+                    class="btn btn-outline-teal btn-sm"
+                    data-id="${escapeHtml(product._id)}"
+                    data-name="${escapeHtml(product.name)}"
+                    onclick="openReviewsModal(this.dataset.id, this.dataset.name)"
+                  >Reviews</button>
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     function filterProducts() {
@@ -210,12 +454,117 @@
       renderProducts(filtered);
     }
 
-    async function loadProducts() {
+    function showReviewAlert(type, message) {
+      const box = document.getElementById('reviews-alert');
+      box.innerHTML = '';
+      const div = document.createElement('div');
+      div.className = `alert alert-${type} py-2 small`;
+      div.textContent = message;
+      box.appendChild(div);
+    }
+
+    function renderStars(rating) {
+      const filled = Math.max(0, Math.min(5, Math.round(Number(rating) || 0)));
+      return '&#9733;'.repeat(filled) + '&#9734;'.repeat(5 - filled);
+    }
+
+    async function loadReviews(productId) {
+      const listEl = document.getElementById('reviews-list');
+      const summaryEl = document.getElementById('reviewsSummary');
+      listEl.innerHTML = '<p class="text-muted small mb-0">Loading reviews...</p>';
+      summaryEl.textContent = '';
+
       try {
-        const response = await fetch('http://localhost:5000/api/products');
+        const res = await fetch(`${API_BASE}/api/reviews/${productId}`);
+        const reviews = await res.json();
+        if (!res.ok) throw new Error(reviews.error || 'Could not load reviews.');
+
+        if (!Array.isArray(reviews) || reviews.length === 0) {
+          summaryEl.textContent = 'No reviews yet';
+          listEl.innerHTML = '<p class="text-muted small mb-0">Be the first to review this product.</p>';
+          return;
+        }
+
+        const avg = (reviews.reduce((s, r) => s + (Number(r.rating) || 0), 0) / reviews.length).toFixed(1);
+        summaryEl.textContent = `${avg} / 5 (${reviews.length} ${reviews.length === 1 ? 'review' : 'reviews'})`;
+
+        listEl.innerHTML = reviews.map(r => `
+          <div class="border rounded p-2 mb-2 bg-light">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <strong class="small">${escapeHtml(r.userName)}</strong>
+              <span class="text-warning small">${renderStars(r.rating)}</span>
+            </div>
+            <p class="small mb-1">${escapeHtml(r.comment)}</p>
+            <small class="text-muted" style="font-size: 0.72rem;">${escapeHtml(new Date(r.createdAt).toLocaleDateString())}</small>
+          </div>
+        `).join('');
+      } catch (err) {
+        listEl.innerHTML = '<p class="text-danger small mb-0">Could not load reviews.</p>';
+      }
+    }
+
+    async function openReviewsModal(productId, productName) {
+      document.getElementById('reviewsModalTitle').textContent = productName;
+      document.getElementById('review-product-id').value = productId;
+      document.getElementById('reviews-alert').innerHTML = '';
+      document.getElementById('review-form').reset();
+
+      const hasToken = Boolean(localStorage.getItem('token'));
+      document.getElementById('review-form-container').classList.toggle('d-none', !hasToken);
+      document.getElementById('review-login-prompt').classList.toggle('d-none', hasToken);
+
+      reviewsModalInstance.show();
+      await loadReviews(productId);
+    }
+
+    document.getElementById('review-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const token = localStorage.getItem('token');
+      const productId = document.getElementById('review-product-id').value;
+      const rating = Number(document.getElementById('review-rating').value);
+      const comment = document.getElementById('review-comment').value.trim();
+
+      if (!token) {
+        showReviewAlert('warning', 'Please log in first to submit a review.');
+        return;
+      }
+      if (!comment) {
+        showReviewAlert('danger', 'Please enter a comment.');
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/api/reviews/${productId}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ rating, comment })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showReviewAlert('danger', data.error || 'Could not submit review.');
+          return;
+        }
+        document.getElementById('review-form').reset();
+        showReviewAlert('success', 'Thank you! Your review has been posted.');
+        await loadReviews(productId);
+      } catch {
+        showReviewAlert('danger', 'Could not connect to server.');
+      }
+    });
+
+    async function loadStorefront() {
+      reviewsModalInstance = new bootstrap.Modal(document.getElementById('reviewsModal'));
+      renderNavbar();
+
+      try {
+        await loadWishlistIds();
+        const response = await fetch(`${API_BASE}/api/products`);
         const products = await response.json();
         allProducts = Array.isArray(products) ? products : [];
-        populateCategories(allProducts);
+        await populateCategories(allProducts);
         filterProducts();
       } catch (err) {
         document.getElementById('product-list').innerHTML =
@@ -223,8 +572,7 @@
       }
     }
 
-    renderNavbar();
-    loadProducts();
+    loadStorefront();
   </script>
 </body>
 </html>
