@@ -906,11 +906,7 @@
       const guard = document.getElementById('access-guard');
 
       if (!token || !user || user.role !== 'admin') {
-        guard.innerHTML = `
-          <div class="alert alert-warning">
-            Admin access required. Please <a href="login.html" class="alert-link">log in with an admin account</a> to continue.
-          </div>
-        `;
+        window.location.replace('index.html');
         return;
       }
 
