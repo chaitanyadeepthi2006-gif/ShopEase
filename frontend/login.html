@@ -221,24 +221,28 @@
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content border-0 shadow" style="border-radius: 1rem;">
         <div class="modal-header border-bottom">
-          <h5 class="modal-title fw-bold mb-0" id="forgotPasswordModalTitle">Forgot your password?</h5>
+          <h5 class="modal-title fw-bold mb-0" id="forgotPasswordModalTitle">Reset your password</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
-        <div class="modal-body p-4">
-          <p class="text-muted mb-3">
-            Self-service password reset emails aren't enabled yet. To regain access to your account, please contact our support team and we'll help you reset it.
-          </p>
-          <div class="p-3 rounded-3 bg-light border d-flex align-items-center justify-content-between flex-wrap gap-2">
-            <div>
-              <div class="small text-muted">Support Email</div>
-              <a href="mailto:support@shopease.com?subject=Password%20Reset%20Request" class="link-teal fw-semibold">support@shopease.com</a>
+        <form id="forgot-password-form">
+          <div class="modal-body p-4">
+            <p class="text-muted small mb-3">
+              Enter your account email and we'll send you a secure link to reset your password (valid for 1 hour).
+            </p>
+            <div id="forgot-message"></div>
+            <div class="mb-2">
+              <label for="forgot-email" class="form-label small fw-medium">Email address</label>
+              <input type="email" id="forgot-email" class="form-control" placeholder="you@example.com" autocomplete="email" required>
             </div>
-            <a href="mailto:support@shopease.com?subject=Password%20Reset%20Request" class="btn btn-teal btn-sm">Email Support</a>
+            <div class="small text-muted mt-3">
+              Need help? Contact <a href="mailto:support@shopease.com?subject=Password%20Reset%20Request" class="link-teal">support@shopease.com</a>.
+            </div>
           </div>
-        </div>
-        <div class="modal-footer border-top py-2">
-          <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Close</button>
-        </div>
+          <div class="modal-footer border-top py-2">
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+            <button type="submit" id="forgot-submit-btn" class="btn btn-teal btn-sm">Send Reset Link</button>
+          </div>
+        </form>
       </div>
     </div>
   </div>
@@ -275,13 +279,58 @@
       toggleBtn.title = isHidden ? 'Hide password' : 'Show password';
     });
 
+    function showForgotMessage(type, text) {
+      const box = document.getElementById('forgot-message');
+      box.innerHTML = '';
+      const alertDiv = document.createElement('div');
+      alertDiv.className = `alert alert-${type} py-2 small`;
+      alertDiv.textContent = text;
+      box.appendChild(alertDiv);
+    }
+
     document.getElementById('forgot-password-link').addEventListener('click', (e) => {
       e.preventDefault();
+      document.getElementById('forgot-message').innerHTML = '';
+      document.getElementById('forgot-email').value = document.getElementById('email').value.trim();
       const modalEl = document.getElementById('forgotPasswordModal');
       if (window.bootstrap && window.bootstrap.Modal) {
         window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
-      } else {
-        showToast('Password reset emails are not enabled yet. Contact support@shopease.com.', 'info');
+      }
+    });
+
+    document.getElementById('forgot-password-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('forgot-email').value.trim();
+      const submitBtn = document.getElementById('forgot-submit-btn');
+      if (!email) {
+        showForgotMessage('danger', 'Please enter your email address.');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Sending...';
+
+      try {
+        const res = await fetch(`${API_BASE}/api/auth/forgot-password`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email })
+        });
+        const data = await res.json();
+
+        if (res.ok) {
+          showForgotMessage('success', data.message || 'If an account with that email exists, a reset link has been sent.');
+          showToast('Check your email for the password reset link.', 'success');
+        } else {
+          showForgotMessage('danger', data.error || 'Could not send reset email.');
+          showToast(data.error || 'Could not send reset email.', 'error');
+        }
+      } catch {
+        showForgotMessage('danger', 'Could not connect to server.');
+        showToast('Could not connect to server.', 'error');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Send Reset Link';
       }
     });
 
