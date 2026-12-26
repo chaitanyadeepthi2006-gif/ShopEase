@@ -192,7 +192,19 @@
   function showToast(message, type = 'success', action = null) {
     const normalizedType = type === 'danger' ? 'error' : type;
     const container = ensureToastContainer();
+
+    // Prevent identical toasts from stacking on repeated clicks
+    container.querySelectorAll('.toast').forEach(existing => {
+      if (existing.dataset.toastMessage === message) {
+        existing.remove();
+      }
+    });
+    while (container.children.length >= 3) {
+      container.firstElementChild.remove();
+    }
+
     const toastEl = document.createElement('div');
+    toastEl.dataset.toastMessage = message;
     toastEl.className = `toast align-items-center border-0 shadow se-toast-${normalizedType}`;
     toastEl.setAttribute('role', 'alert');
     toastEl.setAttribute('aria-live', 'assertive');
@@ -228,9 +240,9 @@
     toastEl.appendChild(inner);
     container.appendChild(toastEl);
 
-    const delay = action ? 5000 : 3200;
+    const delay = action ? 5000 : 4000;
     if (window.bootstrap && window.bootstrap.Toast) {
-      const instance = new window.bootstrap.Toast(toastEl, { delay });
+      const instance = window.bootstrap.Toast.getOrCreateInstance(toastEl, { autohide: true, delay });
       toastEl.addEventListener('hidden.bs.toast', () => toastEl.remove());
       instance.show();
     } else {
