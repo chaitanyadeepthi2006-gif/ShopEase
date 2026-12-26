@@ -5,13 +5,42 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Your Orders - ShopEase</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --se-teal: #0d9488;
+      --se-teal-hover: #0f766e;
+      --se-teal-soft: #f0fdfa;
+      --se-border: #e2e8f0;
+    }
+    body {
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .navbar-store {
+      background-color: #ffffff;
+      border-bottom: 1px solid var(--se-border);
+    }
+    .btn-outline-teal {
+      color: var(--se-teal);
+      border-color: var(--se-teal);
+      background-color: transparent;
+    }
+    .btn-outline-teal:hover,
+    .btn-outline-teal:focus {
+      background-color: var(--se-teal-soft);
+      border-color: var(--se-teal-hover);
+      color: var(--se-teal-hover);
+    }
+  </style>
 </head>
-<body class="bg-light">
-  <nav class="navbar navbar-dark bg-dark px-4">
-    <a class="navbar-brand fw-bold" href="index.html">ShopEase</a>
-    <div class="d-flex align-items-center gap-2">
-      <a class="btn btn-warning btn-sm" href="cart.html">Cart <span id="cart-badge" class="badge rounded-pill bg-danger ms-1 d-none">0</span></a>
-      <a class="btn btn-outline-light btn-sm" href="index.html">Continue Shopping</a>
+<body>
+  <nav class="navbar navbar-store px-4 py-3">
+    <a class="navbar-brand fw-bold text-dark" href="index.html">ShopEase</a>
+    <div id="nav-links" class="d-flex align-items-center gap-2">
+      <a class="btn btn-outline-secondary btn-sm" href="wishlist.html">Wishlist</a>
+      <a class="btn btn-outline-teal btn-sm" href="cart.html">Cart <span id="cart-badge" class="badge rounded-pill bg-danger ms-1 d-none">0</span></a>
+      <a class="btn btn-outline-secondary btn-sm d-none" id="profile-nav-link" href="profile.html">Profile</a>
+      <a class="btn btn-outline-secondary btn-sm" href="index.html">Continue Shopping</a>
     </div>
   </nav>
 
@@ -157,6 +186,10 @@
         badge.textContent = '0';
         badge.classList.add('d-none');
       }
+    }
+
+    if (localStorage.getItem('token')) {
+      document.getElementById('profile-nav-link').classList.remove('d-none');
     }
 
     updateCartBadge();

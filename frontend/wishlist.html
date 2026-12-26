@@ -57,6 +57,7 @@
     <div class="d-flex align-items-center gap-2">
       <a class="btn btn-outline-teal btn-sm" href="cart.html">Cart <span id="cart-badge" class="badge rounded-pill bg-danger ms-1 d-none">0</span></a>
       <a class="btn btn-outline-secondary btn-sm" href="orders.html">Orders</a>
+      <a class="btn btn-outline-secondary btn-sm d-none" id="profile-nav-link" href="profile.html">Profile</a>
       <a class="btn btn-outline-secondary btn-sm" href="index.html">Continue Shopping</a>
     </div>
   </nav>
@@ -239,6 +240,10 @@
       } catch {
         container.innerHTML = '<div class="alert alert-danger">Could not connect to server.</div>';
       }
+    }
+
+    if (localStorage.getItem('token')) {
+      document.getElementById('profile-nav-link').classList.remove('d-none');
     }
 
     updateCartBadge();

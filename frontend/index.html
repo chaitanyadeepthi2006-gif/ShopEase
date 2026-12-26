@@ -49,6 +49,25 @@
       border: 1px solid var(--se-border);
       border-radius: 0.75rem;
     }
+    .hero-banner {
+      background: linear-gradient(135deg, #f0fdfa 0%, #ffffff 65%, #e6fffa 100%);
+      border: 1px solid #ccfbf1;
+      border-radius: 1rem;
+    }
+    .product-clickable {
+      cursor: pointer;
+    }
+    .product-title-link:hover {
+      color: var(--se-teal);
+    }
+    .greeting-link {
+      color: #475569;
+      text-decoration: none;
+    }
+    .greeting-link:hover {
+      color: var(--se-teal);
+      text-decoration: underline;
+    }
     .wishlist-btn {
       width: 36px;
       height: 36px;
@@ -81,11 +100,29 @@
     <div id="nav-auth" class="d-flex align-items-center flex-wrap gap-2"></div>
   </nav>
 
-  <div class="container my-5">
+  <div class="container my-4 my-md-5">
     <div id="alert-box"></div>
-    <h2 class="fw-bold mb-4">Featured Products</h2>
+
+    <!-- Hero Banner -->
+    <div class="hero-banner p-4 p-md-5 mb-5 shadow-sm">
+      <div class="row align-items-center">
+        <div class="col-lg-8">
+          <h1 class="display-6 fw-bold mb-2">Shop smarter with ShopEase</h1>
+          <p class="text-muted mb-3">
+            Discover curated electronics, clothing, accessories, and home essentials at great prices.
+          </p>
+          <button
+            type="button"
+            class="btn btn-teal"
+            onclick="document.getElementById('featured-products').scrollIntoView({ behavior: 'smooth' })"
+          >Explore Collection</button>
+        </div>
+      </div>
+    </div>
+
+    <h2 id="featured-products" class="fw-bold mb-4">Featured Products</h2>
     <div class="row g-2 mb-4">
-      <div class="col-md-8">
+      <div class="col-md-6">
         <input
           type="text"
           id="search-input"
@@ -94,13 +131,61 @@
           oninput="filterProducts()"
         >
       </div>
-      <div class="col-md-4">
+      <div class="col-md-3">
         <select id="category-filter" class="form-select" onchange="filterProducts()">
           <option value="">All Categories</option>
         </select>
       </div>
+      <div class="col-md-3">
+        <select id="sort-filter" class="form-select" onchange="filterProducts()">
+          <option value="default">Default</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+          <option value="newest">Newest</option>
+        </select>
+      </div>
     </div>
     <div id="product-list" class="row g-4"></div>
+  </div>
+
+  <!-- Product Details Modal -->
+  <div class="modal fade" id="productDetailsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content border-0 shadow overflow-hidden">
+        <div class="modal-header border-bottom">
+          <h5 class="modal-title fw-semibold mb-0" id="detailsModalTitle">Product Details</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="row g-4 align-items-center">
+            <div class="col-md-6">
+              <img
+                id="details-img"
+                src=""
+                alt=""
+                class="w-100 rounded border"
+                style="height: 280px; object-fit: cover;"
+                onerror="this.onerror=null; this.src=FALLBACK_IMAGE;"
+              >
+            </div>
+            <div class="col-md-6 d-flex flex-column">
+              <div class="d-flex flex-wrap gap-2 mb-2">
+                <span id="details-category" class="badge bg-light text-dark border"></span>
+                <span id="details-stock-badge" class="badge rounded-pill"></span>
+              </div>
+              <h4 id="details-name" class="fw-bold mb-2"></h4>
+              <p id="details-description" class="text-muted mb-3"></p>
+              <div class="fs-4 fw-bold text-teal mb-4" id="details-price"></div>
+              <div class="d-flex flex-wrap gap-2">
+                <button type="button" id="details-add-cart-btn" class="btn btn-teal flex-grow-1">Add to Cart</button>
+                <button type="button" id="details-wishlist-btn" class="btn btn-outline-secondary" title="Toggle wishlist">&#9825;</button>
+                <button type="button" id="details-reviews-btn" class="btn btn-outline-teal">Reviews</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- Reviews Modal -->
@@ -156,6 +241,7 @@
     let allProducts = [];
     let wishlistedIds = new Set();
     let reviewsModalInstance = null;
+    let detailsModalInstance = null;
 
     const FALLBACK_IMAGE = 'data:image/svg+xml;base64,' + btoa(
       '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400">' +
@@ -183,7 +269,7 @@
           ? '<a class="btn btn-outline-teal btn-sm" href="admin.html">Admin</a>'
           : '';
         navAuth.innerHTML = `
-          <span class="text-muted small me-1">Hi, ${escapeHtml(user.name)}</span>
+          <a class="greeting-link small me-1" href="profile.html" title="View Profile">Hi, ${escapeHtml(user.name)}</a>
           ${adminLink}
           <a class="btn btn-outline-secondary btn-sm" href="wishlist.html">Wishlist</a>
           <a class="btn btn-outline-teal btn-sm" href="cart.html">Cart <span id="cart-badge" class="badge rounded-pill bg-danger ms-1 d-none">0</span></a>
@@ -344,9 +430,78 @@
           btnEl.title = 'Add to wishlist';
           showAlert(`Removed "${productName}" from your wishlist.`, 'info');
         }
+        syncWishlistButtons(productId);
       } catch {
         showAlert('Could not connect to server.', 'danger');
       }
+    }
+
+    function syncWishlistButtons(productId) {
+      const isSaved = wishlistedIds.has(productId);
+      document.querySelectorAll(`.wishlist-btn[data-id="${productId}"]`).forEach(el => {
+        el.classList.toggle('active', isSaved);
+        el.innerHTML = isSaved ? '&#9829;' : '&#9825;';
+        el.title = isSaved ? 'Remove from wishlist' : 'Add to wishlist';
+      });
+      const detailsWishBtn = document.getElementById('details-wishlist-btn');
+      if (detailsWishBtn && detailsWishBtn.dataset.id === productId) {
+        detailsWishBtn.classList.toggle('text-danger', isSaved);
+        detailsWishBtn.classList.toggle('border-danger', isSaved);
+        detailsWishBtn.innerHTML = isSaved ? '&#9829;' : '&#9825;';
+        detailsWishBtn.title = isSaved ? 'Remove from wishlist' : 'Add to wishlist';
+      }
+    }
+
+    function applyStockBadge(el, stock) {
+      const qty = Number(stock) || 0;
+      if (qty === 0) {
+        el.className = 'badge rounded-pill text-bg-danger';
+        el.textContent = 'Out of stock';
+      } else if (qty <= 5) {
+        el.className = 'badge rounded-pill text-bg-warning';
+        el.textContent = `Low stock: ${qty}`;
+      } else {
+        el.className = 'badge rounded-pill';
+        el.style.backgroundColor = '#f0fdfa';
+        el.style.color = '#0f766e';
+        el.style.border = '1px solid #99f6e4';
+        el.textContent = `In stock: ${qty}`;
+      }
+    }
+
+    function openProductDetails(productId) {
+      const product = allProducts.find(p => p._id === productId);
+      if (!product) return;
+
+      document.getElementById('detailsModalTitle').textContent = product.name;
+      const img = document.getElementById('details-img');
+      img.src = product.imageUrl || FALLBACK_IMAGE;
+      img.alt = product.name;
+      document.getElementById('details-category').textContent = product.category || 'General';
+      applyStockBadge(document.getElementById('details-stock-badge'), product.stock);
+      document.getElementById('details-name').textContent = product.name;
+      document.getElementById('details-description').textContent = product.description || '';
+      document.getElementById('details-price').innerHTML = `&#8377;${escapeHtml(product.price)}`;
+
+      const addBtn = document.getElementById('details-add-cart-btn');
+      addBtn.onclick = () => addToCart(product._id, product.name);
+
+      const wishBtn = document.getElementById('details-wishlist-btn');
+      wishBtn.dataset.id = product._id;
+      const isSaved = wishlistedIds.has(product._id);
+      wishBtn.classList.toggle('text-danger', isSaved);
+      wishBtn.classList.toggle('border-danger', isSaved);
+      wishBtn.innerHTML = isSaved ? '&#9829;' : '&#9825;';
+      wishBtn.title = isSaved ? 'Remove from wishlist' : 'Add to wishlist';
+      wishBtn.onclick = () => toggleWishlist(product._id, product.name, wishBtn);
+
+      const reviewsBtn = document.getElementById('details-reviews-btn');
+      reviewsBtn.onclick = () => {
+        detailsModalInstance.hide();
+        openReviewsModal(product._id, product.name);
+      };
+
+      detailsModalInstance.show();
     }
 
     async function populateCategories(fallbackProducts = []) {
@@ -398,9 +553,11 @@
               <div class="position-relative">
                 <img
                   src="${escapeHtml(product.imageUrl || FALLBACK_IMAGE)}"
-                  class="card-img-top"
+                  class="card-img-top product-clickable"
                   alt="${escapeHtml(product.name)}"
                   style="height: 200px; object-fit: cover;"
+                  data-id="${escapeHtml(product._id)}"
+                  onclick="openProductDetails(this.dataset.id)"
                   onerror="this.onerror=null; this.src=FALLBACK_IMAGE;"
                 >
                 <button
@@ -413,7 +570,11 @@
                 >${isSaved ? '&#9829;' : '&#9825;'}</button>
               </div>
               <div class="card-body d-flex flex-column">
-                <h5 class="card-title">${escapeHtml(product.name)}</h5>
+                <h5
+                  class="card-title product-clickable product-title-link"
+                  data-id="${escapeHtml(product._id)}"
+                  onclick="openProductDetails(this.dataset.id)"
+                >${escapeHtml(product.name)}</h5>
                 <p class="card-text text-muted small">${escapeHtml(product.description)}</p>
                 <p class="fw-bold text-teal mb-2">&#8377;${escapeHtml(product.price)}</p>
                 <span class="badge bg-light text-dark border align-self-start">${escapeHtml(product.category)}</span>
@@ -442,6 +603,7 @@
     function filterProducts() {
       const query = document.getElementById('search-input').value.trim().toLowerCase();
       const selectedCategory = document.getElementById('category-filter').value;
+      const sortBy = document.getElementById('sort-filter').value;
 
       const filtered = allProducts.filter(product => {
         const matchesCategory = !selectedCategory || product.category === selectedCategory;
@@ -450,6 +612,14 @@
           || (product.description && product.description.toLowerCase().includes(query));
         return matchesCategory && matchesQuery;
       });
+
+      if (sortBy === 'price-asc') {
+        filtered.sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0));
+      } else if (sortBy === 'price-desc') {
+        filtered.sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0));
+      } else if (sortBy === 'newest') {
+        filtered.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+      }
 
       renderProducts(filtered);
     }
@@ -557,6 +727,7 @@
 
     async function loadStorefront() {
       reviewsModalInstance = new bootstrap.Modal(document.getElementById('reviewsModal'));
+      detailsModalInstance = new bootstrap.Modal(document.getElementById('productDetailsModal'));
       renderNavbar();
 
       try {

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Profile - ShopEase</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --se-teal: #0d9488;
+      --se-teal-hover: #0f766e;
+      --se-teal-soft: #f0fdfa;
+      --se-border: #e2e8f0;
+    }
+    body {
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .navbar-store {
+      background-color: #ffffff;
+      border-bottom: 1px solid var(--se-border);
+    }
+    .profile-card {
+      background-color: #ffffff;
+      border: 1px solid var(--se-border);
+      border-radius: 0.75rem;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .avatar-circle {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background-color: var(--se-teal-soft);
+      color: var(--se-teal);
+      border: 1px solid #99f6e4;
+      font-size: 1.5rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .kpi-accent {
+      border-top: 3px solid var(--se-teal);
+    }
+    .role-badge-teal {
+      background-color: var(--se-teal-soft);
+      color: var(--se-teal-hover);
+      border: 1px solid #99f6e4;
+    }
+    .btn-teal {
+      background-color: var(--se-teal);
+      border-color: var(--se-teal);
+      color: #ffffff;
+    }
+    .btn-teal:hover,
+    .btn-teal:focus {
+      background-color: var(--se-teal-hover);
+      border-color: var(--se-teal-hover);
+      color: #ffffff;
+    }
+    .btn-outline-teal {
+      color: var(--se-teal);
+      border-color: var(--se-teal);
+      background-color: transparent;
+    }
+    .btn-outline-teal:hover,
+    .btn-outline-teal:focus {
+      background-color: var(--se-teal-soft);
+      border-color: var(--se-teal-hover);
+      color: var(--se-teal-hover);
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-store px-4 py-3">
+    <a class="navbar-brand fw-bold text-dark" href="index.html">ShopEase</a>
+    <div class="d-flex align-items-center flex-wrap gap-2">
+      <a class="btn btn-outline-secondary btn-sm" href="wishlist.html">Wishlist</a>
+      <a class="btn btn-outline-teal btn-sm" href="cart.html">Cart <span id="cart-badge" class="badge rounded-pill bg-danger ms-1 d-none">0</span></a>
+      <a class="btn btn-outline-secondary btn-sm" href="orders.html">Orders</a>
+      <a class="btn btn-outline-secondary btn-sm" href="index.html">Browse Shop</a>
+      <button class="btn btn-outline-secondary btn-sm" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <div class="container my-5" style="max-width: 720px;">
+    <h2 class="fw-bold mb-4">My Profile</h2>
+    <div id="profile-content"></div>
+  </div>
+
+  <script>
+    const API_BASE = 'http://localhost:5000';
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function logout() {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      window.location.href = 'login.html';
+    }
+
+    async function updateCartBadge() {
+      const badge = document.getElementById('cart-badge');
+      const token = localStorage.getItem('token');
+      if (!badge || !token) return;
+
+      try {
+        const res = await fetch(`${API_BASE}/api/cart`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (!res.ok) return;
+        const cart = await res.json();
+        const count = Array.isArray(cart.items)
+          ? cart.items.reduce((sum, item) => sum + (item.quantity || 0), 0)
+          : 0;
+        badge.textContent = count;
+        badge.classList.toggle('d-none', count <= 0);
+      } catch {
+        // Keep badge hidden on error
+      }
+    }
+
+    function getInitials(name) {
+      const parts = String(name || 'U').trim().split(/\s+/);
+      return parts.slice(0, 2).map(p => p[0].toUpperCase()).join('');
+    }
+
+    async function loadProfile() {
+      const token = localStorage.getItem('token');
+      const rawUser = localStorage.getItem('user');
+      const container = document.getElementById('profile-content');
+
+      if (!token || !rawUser) {
+        container.innerHTML = '<div class="alert alert-warning">Please <a href="login.html" class="alert-link">log in</a> to view your profile.</div>';
+        return;
+      }
+
+      let user;
+      try {
+        user = JSON.parse(rawUser);
+      } catch {
+        container.innerHTML = '<div class="alert alert-warning">Please <a href="login.html" class="alert-link">log in</a> again to view your profile.</div>';
+        return;
+      }
+
+      let orderCount = 0;
+      let wishlistCount = 0;
+
+      try {
+        const hdrs = { 'Authorization': `Bearer ${token}` };
+        const [ordersRes, wishRes] = await Promise.all([
+          fetch(`${API_BASE}/api/orders`, { headers: hdrs }),
+          fetch(`${API_BASE}/api/wishlist`, { headers: hdrs })
+        ]);
+        if (ordersRes.ok) {
+          const orders = await ordersRes.json();
+          orderCount = Array.isArray(orders) ? orders.length : 0;
+        }
+        if (wishRes.ok) {
+          const wishlist = await wishRes.json();
+          wishlistCount = Array.isArray(wishlist.products) ? wishlist.products.length : 0;
+        }
+      } catch {
+        // Show 0 counts if server unreachable
+      }
+
+      const isAdmin = user.role === 'admin';
+      const roleLabel = isAdmin ? 'Admin' : 'Customer';
+      const adminBtn = isAdmin
+        ? '<a class="btn btn-outline-secondary btn-sm" href="admin.html">Admin Panel</a>'
+        : '';
+
+      container.innerHTML = `
+        <div class="profile-card p-4 mb-4">
+          <div class="d-flex align-items-center gap-3 flex-wrap">
+            <div class="avatar-circle">${escapeHtml(getInitials(user.name))}</div>
+            <div class="flex-grow-1">
+              <div class="d-flex align-items-center flex-wrap gap-2">
+                <h4 class="fw-bold mb-0">${escapeHtml(user.name)}</h4>
+                <span class="badge rounded-pill role-badge-teal">${escapeHtml(roleLabel)}</span>
+              </div>
+              <div class="text-muted small mt-1">${escapeHtml(user.email)}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+          <div class="col-sm-6">
+            <div class="profile-card kpi-accent p-3 h-100">
+              <div class="text-muted small fw-medium mb-1">Total Orders</div>
+              <div class="fs-2 fw-bold">${orderCount}</div>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="profile-card kpi-accent p-3 h-100">
+              <div class="text-muted small fw-medium mb-1">Wishlist Items</div>
+              <div class="fs-2 fw-bold">${wishlistCount}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="profile-card p-4">
+          <h6 class="fw-semibold mb-3">Quick Links</h6>
+          <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-teal btn-sm" href="orders.html">My Orders</a>
+            <a class="btn btn-outline-teal btn-sm" href="wishlist.html">Wishlist</a>
+            <a class="btn btn-outline-secondary btn-sm" href="index.html">Browse Shop</a>
+            ${adminBtn}
+          </div>
+        </div>
+      `;
+    }
+
+    updateCartBadge();
+    loadProfile();
+  </script>
+</body>
+</html>

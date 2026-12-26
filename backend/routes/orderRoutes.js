@@ -39,9 +39,9 @@ router.post('/', authMiddleware, async (req, res) => {
       quantity: item.quantity
     }));
 
-    const totalAmount = orderItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
+    const subtotal = orderItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
-    const { shippingAddress, paymentMethod = 'COD' } = req.body || {};
+    const { shippingAddress, paymentMethod = 'COD', couponCode } = req.body || {};
     const requiredFields = ['fullName', 'address', 'city', 'state', 'pincode', 'phone'];
     const missingFields = requiredFields.filter(
       field => !shippingAddress || typeof shippingAddress[field] !== 'string' || !shippingAddress[field].trim()
@@ -52,6 +52,16 @@ router.post('/', authMiddleware, async (req, res) => {
     if (!ALLOWED_PAYMENT_METHODS.includes(paymentMethod)) {
       return res.status(400).json({ error: 'Payment method must be UPI, Card, or COD' });
     }
+
+    const normalizedCode = typeof couponCode === 'string' ? couponCode.trim().toUpperCase() : '';
+    let discount = 0;
+    if (normalizedCode) {
+      if (normalizedCode !== 'SAVE10') {
+        return res.status(400).json({ error: 'Invalid promo code' });
+      }
+      discount = Math.round(subtotal * 0.1 * 100) / 100;
+    }
+    const totalAmount = Math.round((subtotal - discount) * 100) / 100;
 
     const sanitizedAddress = {
       fullName: shippingAddress.fullName.trim(),
@@ -84,7 +94,13 @@ router.post('/', authMiddleware, async (req, res) => {
     cart.items = [];
     await cart.save();
 
-    res.status(201).json({ message: 'Order placed successfully!', order, payment });
+    res.status(201).json({
+      message: 'Order placed successfully!',
+      order,
+      payment,
+      discount,
+      couponCode: normalizedCode || null
+    });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
