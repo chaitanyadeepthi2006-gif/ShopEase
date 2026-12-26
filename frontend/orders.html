@@ -91,7 +91,7 @@
       container.innerHTML = renderLoadingSpinner('Loading your orders...');
 
       try {
-        const res = await fetch('http://localhost:5000/api/orders', {
+        const res = await fetch('https://shopease-mv88.onrender.com/api/orders', {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         const orders = await res.json();
@@ -188,7 +188,7 @@
       }
 
       try {
-        const res = await fetch('http://localhost:5000/api/cart', {
+        const res = await fetch('https://shopease-mv88.onrender.com/api/cart', {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         if (!res.ok) {
