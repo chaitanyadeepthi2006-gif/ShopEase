@@ -8,6 +8,12 @@
 
 ---
 
+## 📄 Project Documentation
+
+[ShopEase Project Documentation (Google Doc)](https://docs.google.com/document/d/1CvlAD5TPetayFBToDg4DTjd-jeKS2oZyOOBmu8L2iE8/edit)
+
+---
+
 ## 📖 Project Overview
 
 **ShopEase** is a full-stack e-commerce web application built using **Node.js, Express 5, MongoDB, Mongoose 9, HTML5, Vanilla JavaScript, and Bootstrap 5**. It provides an interactive platform where users can register, log in, browse a searchable product catalog with real product imagery, manage a persistent shopping cart with live quantity updates, place orders with shipping address validation, and view their order history.
