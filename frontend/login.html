@@ -6,71 +6,313 @@
   <title>Login - ShopEase</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <style>
+    :root {
+      --se-teal: #0d9488;
+      --se-teal-hover: #0f766e;
+      --se-teal-soft: #f0fdfa;
+      --se-border: #e2e8f0;
+    }
+    body {
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .navbar-store {
+      background-color: #ffffff;
+      border-bottom: 1px solid var(--se-border);
+    }
+    .login-card {
+      background-color: #ffffff;
+      border: 1px solid var(--se-border);
+      border-radius: 1rem;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+    }
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 0.75rem;
+      background-color: var(--se-teal-soft);
+      color: var(--se-teal);
+      border: 1px solid #99f6e4;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.25rem;
+    }
     .btn-teal {
-      background-color: #0d9488;
-      border-color: #0d9488;
+      background-color: var(--se-teal);
+      border-color: var(--se-teal);
       color: #ffffff;
+      font-weight: 500;
     }
     .btn-teal:hover,
     .btn-teal:focus {
-      background-color: #0f766e;
-      border-color: #0f766e;
+      background-color: var(--se-teal-hover);
+      border-color: var(--se-teal-hover);
       color: #ffffff;
     }
+    .btn-outline-teal {
+      color: var(--se-teal);
+      border-color: var(--se-teal);
+      background-color: transparent;
+    }
+    .btn-outline-teal:hover,
+    .btn-outline-teal:focus {
+      background-color: var(--se-teal-soft);
+      border-color: var(--se-teal-hover);
+      color: var(--se-teal-hover);
+    }
+    .btn-social {
+      background-color: #ffffff;
+      border: 1px solid var(--se-border);
+      color: #1e293b;
+      font-weight: 500;
+      transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn-social:hover,
+    .btn-social:focus {
+      background-color: #f8fafc;
+      border-color: #cbd5e1;
+      color: #0f172a;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    }
+    .or-divider {
+      display: flex;
+      align-items: center;
+      text-align: center;
+      color: #94a3b8;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+    }
+    .or-divider::before,
+    .or-divider::after {
+      content: '';
+      flex: 1;
+      border-bottom: 1px solid var(--se-border);
+    }
+    .or-divider span {
+      padding: 0 0.75rem;
+    }
     .link-teal {
-      color: #0d9488;
+      color: var(--se-teal);
+      text-decoration: none;
     }
     .link-teal:hover {
-      color: #0f766e;
+      color: var(--se-teal-hover);
+      text-decoration: underline;
     }
-    .form-control:focus {
-      border-color: #0d9488;
-      box-shadow: 0 0 0 0.2rem rgba(13, 148, 136, 0.2);
+    .form-control:focus,
+    .form-check-input:focus {
+      border-color: var(--se-teal);
+      box-shadow: 0 0 0 0.2rem rgba(13, 148, 136, 0.18);
+    }
+    .form-check-input:checked {
+      background-color: var(--se-teal);
+      border-color: var(--se-teal);
+    }
+    .password-toggle-btn {
+      position: absolute;
+      right: 0.5rem;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: #64748b;
+      padding: 0.25rem 0.4rem;
+      line-height: 1;
+      z-index: 4;
+    }
+    .password-toggle-btn:hover {
+      color: var(--se-teal);
     }
   </style>
 </head>
-<body class="bg-light">
-  <nav class="navbar navbar-dark bg-dark px-4">
-    <a class="navbar-brand fw-bold" href="index.html">ShopEase</a>
-    <div>
-      <a class="btn btn-outline-light btn-sm" href="register.html">Register</a>
+<body>
+  <nav class="navbar navbar-store px-4 py-3">
+    <a class="navbar-brand fw-bold text-dark" href="index.html">ShopEase</a>
+    <div class="d-flex align-items-center gap-2">
+      <a class="btn btn-outline-teal btn-sm" href="register.html">Register</a>
     </div>
   </nav>
 
-  <div class="container my-5" style="max-width: 450px;">
-    <div class="card shadow-sm border-0">
-      <div class="card-body p-4">
-        <h3 class="mb-3 text-center">Login</h3>
-        <div id="message"></div>
-        <form id="login-form">
-          <div class="mb-3">
-            <label class="form-label" for="email">Email</label>
-            <input type="email" id="email" class="form-control" required>
-          </div>
-          <div class="mb-3">
-            <label class="form-label" for="password">Password</label>
-            <input type="password" id="password" class="form-control" required>
-          </div>
-          <button type="submit" class="btn btn-teal w-100">Login</button>
-        </form>
-        <p class="text-center mt-3 mb-0">
-          Don't have an account? <a class="link-teal" href="register.html">Register here</a>
-        </p>
+  <main class="shopease-main d-flex align-items-center justify-content-center py-5 px-3">
+    <div class="login-card w-100 p-4 p-sm-5" style="max-width: 440px;">
+      <div class="text-center mb-4">
+        <div class="brand-mark mb-3" aria-hidden="true">S</div>
+        <h3 class="fw-bold mb-1">Welcome back</h3>
+        <p class="text-muted small mb-0">Sign in to your ShopEase account</p>
       </div>
-    </div>
-  </div>
 
+      <div id="message"></div>
+
+      <form id="login-form">
+        <div class="mb-3">
+          <label class="form-label small fw-medium" for="email">Email</label>
+          <input type="email" id="email" class="form-control" placeholder="you@example.com" autocomplete="email" required>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label small fw-medium" for="password">Password</label>
+          <div class="position-relative">
+            <input type="password" id="password" class="form-control pe-5" placeholder="Enter your password" autocomplete="current-password" required>
+            <button
+              type="button"
+              id="toggle-password"
+              class="password-toggle-btn"
+              aria-label="Show password"
+              title="Show password"
+            >
+              <svg id="eye-icon-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              <svg id="eye-icon-off" class="d-none" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                <line x1="1" y1="1" x2="23" y2="23"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="remember-me">
+            <label class="form-check-label small text-muted" for="remember-me">Remember me</label>
+          </div>
+          <a href="#" id="forgot-password-link" class="link-teal small fw-medium">Forgot password?</a>
+        </div>
+
+        <button type="submit" class="btn btn-teal w-100 py-2">Login</button>
+      </form>
+
+      <div class="or-divider my-4"><span>OR</span></div>
+
+      <div class="d-flex flex-column gap-2">
+        <button type="button" id="google-signin-btn" class="btn btn-social w-100 py-2 d-flex align-items-center justify-content-center gap-2">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.52 12.27c0-.85-.08-1.68-.22-2.48H12v4.69h6.46a5.52 5.52 0 0 1-2.4 3.62v3h3.88c2.27-2.09 3.58-5.17 3.58-8.83z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.94-2.9l-3.88-3c-1.07.72-2.44 1.15-4.06 1.15-3.13 0-5.78-2.11-6.72-4.96H1.27v3.1A12 12 0 0 0 12 24z"/>
+            <path fill="#FBBC05" d="M5.28 14.29A7.2 7.2 0 0 1 4.9 12c0-.8.14-1.57.38-2.29v-3.1H1.27A12 12 0 0 0 0 12c0 1.94.46 3.77 1.27 5.39l4.01-3.1z"/>
+            <path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.59 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.27 6.61l4.01 3.1C6.22 6.86 8.87 4.75 12 4.75z"/>
+          </svg>
+          <span>Continue with Google</span>
+        </button>
+
+        <button type="button" id="apple-signin-btn" class="btn btn-social w-100 py-2 d-flex align-items-center justify-content-center gap-2">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="#0f172a" aria-hidden="true">
+            <path d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z"/>
+          </svg>
+          <span>Continue with Apple</span>
+        </button>
+      </div>
+
+      <p class="text-center text-muted small mt-4 mb-0">
+        Don't have an account? <a class="link-teal fw-semibold" href="register.html">Register here</a>
+      </p>
+    </div>
+  </main>
+
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
   <script src="js/ui.js"></script>
   <script>
+    const API_BASE = 'http://localhost:5000';
+    const GOOGLE_CLIENT_ID = '519838184455-4vph6b9ma2021ifubr1nf4kq7fin2qop.apps.googleusercontent.com';
+    const { showToast } = window.ShopEaseUI;
+    let googleInitialized = false;
+
     function showMessage(type, text) {
       const msgDiv = document.getElementById('message');
       msgDiv.innerHTML = '';
       const alertDiv = document.createElement('div');
-      alertDiv.className = `alert alert-${type}`;
+      alertDiv.className = `alert alert-${type} py-2 small`;
       alertDiv.textContent = text;
       msgDiv.appendChild(alertDiv);
     }
+
+    document.getElementById('toggle-password').addEventListener('click', () => {
+      const pwdInput = document.getElementById('password');
+      const eyeOpen = document.getElementById('eye-icon-open');
+      const eyeOff = document.getElementById('eye-icon-off');
+      const toggleBtn = document.getElementById('toggle-password');
+      const isHidden = pwdInput.type === 'password';
+
+      pwdInput.type = isHidden ? 'text' : 'password';
+      eyeOpen.classList.toggle('d-none', isHidden);
+      eyeOff.classList.toggle('d-none', !isHidden);
+      toggleBtn.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+      toggleBtn.title = isHidden ? 'Hide password' : 'Show password';
+    });
+
+    document.getElementById('forgot-password-link').addEventListener('click', (e) => {
+      e.preventDefault();
+      showToast('Password reset email feature coming soon.', 'info');
+    });
+
+    async function handleGoogleCredentialResponse(response) {
+      if (!response || !response.credential) {
+        showToast('Google Sign-In did not return a credential.', 'error');
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/api/auth/google`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ credential: response.credential })
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          showMessage('danger', data.error || 'Google Sign-In failed.');
+          showToast(data.error || 'Google Sign-In failed.', 'error');
+          return;
+        }
+
+        localStorage.setItem('token', data.token);
+        localStorage.setItem('user', JSON.stringify(data.user));
+        const targetPage = data.user && data.user.role === 'admin' ? 'admin.html' : 'index.html';
+        showMessage('success', `Welcome back, ${data.user.name}! Redirecting...`);
+        setTimeout(() => window.location.href = targetPage, 1000);
+      } catch {
+        showMessage('danger', 'Could not connect to server.');
+        showToast('Could not connect to server.', 'error');
+      }
+    }
+
+    function initGoogleSignIn() {
+      if (googleInitialized || !window.google || !window.google.accounts || !window.google.accounts.id) {
+        return false;
+      }
+      window.google.accounts.id.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        callback: handleGoogleCredentialResponse
+      });
+      googleInitialized = true;
+      return true;
+    }
+
+    document.getElementById('google-signin-btn').addEventListener('click', () => {
+      if (GOOGLE_CLIENT_ID === 'YOUR_GOOGLE_CLIENT_ID') {
+        showToast('Replace YOUR_GOOGLE_CLIENT_ID in login.html and backend/.env to complete Google Sign-In.', 'error');
+        return;
+      }
+      if (!initGoogleSignIn()) {
+        showToast('Google Sign-In is still loading. Please try again in a moment.', 'warning');
+        return;
+      }
+      window.google.accounts.id.prompt((notification) => {
+        if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
+          showToast('Google Sign-In prompt could not be displayed. Check popup/browser settings.', 'warning');
+        }
+      });
+    });
+
+    document.getElementById('apple-signin-btn').addEventListener('click', () => {
+      showToast('Apple Sign-In is ready to connect once OAuth Client ID is configured.', 'info');
+    });
 
     document.getElementById('login-form').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -90,12 +332,14 @@
           localStorage.setItem('user', JSON.stringify(data.user));
           const targetPage = data.user && data.user.role === 'admin' ? 'admin.html' : 'index.html';
           showMessage('success', `Welcome back, ${data.user.name}! Redirecting...`);
-          setTimeout(() => window.location.href = targetPage, 1200);
+          setTimeout(() => window.location.href = targetPage, 1000);
         } else {
           showMessage('danger', data.error || 'Login failed.');
+          showToast(data.error || 'Login failed.', 'error');
         }
       } catch (err) {
         showMessage('danger', 'Could not connect to server.');
+        showToast('Could not connect to server.', 'error');
       }
     });
   </script>
