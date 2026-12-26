@@ -112,7 +112,13 @@
 
     async function addToCart(productId, productName) {
       const token = localStorage.getItem('token');
-      if (!token) return;
+      if (!token) {
+        showToast('Please log in to add items to your cart.', 'warning', {
+          text: 'Log in',
+          href: 'login.html'
+        });
+        return;
+      }
 
       try {
         const res = await fetch(`${API_BASE}/api/cart/add`, {
@@ -125,7 +131,10 @@
         });
         const data = await res.json();
         if (res.ok) {
-          showAlert(`Added "${productName}" to your cart!`);
+          showToast(`Added "${productName}" to your cart!`, 'success', {
+            text: 'View Cart',
+            href: 'cart.html'
+          });
           updateCartBadge();
         } else {
           showAlert(data.error || 'Could not add item to cart.', 'danger');

@@ -3,56 +3,195 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Register - ShopEase</title>
+  <title>Create Account - ShopEase</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --se-teal: #0d9488;
+      --se-teal-hover: #0f766e;
+      --se-teal-soft: #f0fdfa;
+      --se-border: #e2e8f0;
+    }
+    body {
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .navbar-store {
+      background-color: #ffffff;
+      border-bottom: 1px solid var(--se-border);
+    }
+    .register-card {
+      background-color: #ffffff;
+      border: 1px solid var(--se-border);
+      border-radius: 1rem;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+    }
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 0.75rem;
+      background-color: var(--se-teal-soft);
+      color: var(--se-teal);
+      border: 1px solid #99f6e4;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.25rem;
+    }
+    .btn-teal {
+      background-color: var(--se-teal);
+      border-color: var(--se-teal);
+      color: #ffffff;
+      font-weight: 500;
+    }
+    .btn-teal:hover,
+    .btn-teal:focus {
+      background-color: var(--se-teal-hover);
+      border-color: var(--se-teal-hover);
+      color: #ffffff;
+    }
+    .btn-outline-teal {
+      color: var(--se-teal);
+      border-color: var(--se-teal);
+      background-color: transparent;
+    }
+    .btn-outline-teal:hover,
+    .btn-outline-teal:focus {
+      background-color: var(--se-teal-soft);
+      border-color: var(--se-teal-hover);
+      color: var(--se-teal-hover);
+    }
+    .link-teal {
+      color: var(--se-teal);
+      text-decoration: none;
+    }
+    .link-teal:hover {
+      color: var(--se-teal-hover);
+      text-decoration: underline;
+    }
+    .form-control:focus {
+      border-color: var(--se-teal);
+      box-shadow: 0 0 0 0.2rem rgba(13, 148, 136, 0.18);
+    }
+    .password-toggle-btn {
+      position: absolute;
+      right: 0.5rem;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: #64748b;
+      padding: 0.25rem 0.4rem;
+      line-height: 1;
+      z-index: 4;
+    }
+    .password-toggle-btn:hover {
+      color: var(--se-teal);
+    }
+  </style>
 </head>
-<body class="bg-light">
-  <nav class="navbar navbar-dark bg-dark px-4">
-    <a class="navbar-brand fw-bold" href="index.html">ShopEase</a>
-    <div>
-      <a class="btn btn-outline-light btn-sm" href="login.html">Login</a>
+<body>
+  <nav class="navbar navbar-store px-4 py-3">
+    <a class="navbar-brand fw-bold text-dark" href="index.html">ShopEase</a>
+    <div class="d-flex align-items-center flex-wrap gap-2">
+      <a class="btn btn-outline-secondary btn-sm" href="wishlist.html">Wishlist</a>
+      <a class="btn btn-outline-teal btn-sm" href="cart.html">Cart</a>
+      <a class="btn btn-outline-teal btn-sm" href="login.html">Login</a>
     </div>
   </nav>
 
-  <div class="container my-5" style="max-width: 450px;">
-    <div class="card shadow-sm">
-      <div class="card-body p-4">
-        <h3 class="mb-3 text-center">Create Account</h3>
-        <div id="message"></div>
-        <form id="register-form">
-          <div class="mb-3">
-            <label class="form-label">Full Name</label>
-            <input type="text" id="name" class="form-control" required>
-          </div>
-          <div class="mb-3">
-            <label class="form-label">Email</label>
-            <input type="email" id="email" class="form-control" required>
-          </div>
-          <div class="mb-3">
-            <label class="form-label">Password</label>
-            <input type="password" id="password" class="form-control" required>
-          </div>
-          <button type="submit" class="btn btn-primary w-100">Register</button>
-        </form>
-        <p class="text-center mt-3 mb-0">
-          Already have an account? <a href="login.html">Login here</a>
-        </p>
+  <main class="shopease-main d-flex align-items-center justify-content-center py-5 px-3">
+    <div class="register-card w-100 p-4 p-sm-5" style="max-width: 440px;">
+      <div class="text-center mb-4">
+        <div class="brand-mark mb-3" aria-hidden="true">S</div>
+        <h3 class="fw-bold mb-1">Create your account</h3>
+        <p class="text-muted small mb-0">Join ShopEase to start shopping</p>
       </div>
+
+      <div id="message"></div>
+
+      <form id="register-form">
+        <div class="mb-3">
+          <label class="form-label small fw-medium" for="name">Full Name</label>
+          <input type="text" id="name" class="form-control" placeholder="Priya Sharma" autocomplete="name" required>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label small fw-medium" for="email">Email</label>
+          <input type="email" id="email" class="form-control" placeholder="you@example.com" autocomplete="email" required>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label small fw-medium" for="password">Password</label>
+          <div class="position-relative">
+            <input type="password" id="password" class="form-control pe-5" placeholder="Create a password" autocomplete="new-password" required>
+            <button
+              type="button"
+              id="toggle-password"
+              class="password-toggle-btn"
+              aria-label="Show password"
+              title="Show password"
+            >
+              <svg id="eye-icon-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              <svg id="eye-icon-off" class="d-none" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                <line x1="1" y1="1" x2="23" y2="23"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-teal w-100 py-2">Create Account</button>
+      </form>
+
+      <p class="text-center text-muted small mt-4 mb-0">
+        Already have an account? <a class="link-teal fw-semibold" href="login.html">Login here</a>
+      </p>
     </div>
-  </div>
+  </main>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
   <script src="js/ui.js"></script>
   <script>
+    const API_BASE = 'https://shopease-mv88.onrender.com';
+    const { showToast, renderFooter } = window.ShopEaseUI;
+
+    function showMessage(type, text) {
+      const msgDiv = document.getElementById('message');
+      msgDiv.innerHTML = '';
+      const alertDiv = document.createElement('div');
+      alertDiv.className = `alert alert-${type} py-2 small`;
+      alertDiv.textContent = text;
+      msgDiv.appendChild(alertDiv);
+    }
+
+    document.getElementById('toggle-password').addEventListener('click', () => {
+      const pwdInput = document.getElementById('password');
+      const eyeOpen = document.getElementById('eye-icon-open');
+      const eyeOff = document.getElementById('eye-icon-off');
+      const toggleBtn = document.getElementById('toggle-password');
+      const isHidden = pwdInput.type === 'password';
+
+      pwdInput.type = isHidden ? 'text' : 'password';
+      eyeOpen.classList.toggle('d-none', isHidden);
+      eyeOff.classList.toggle('d-none', !isHidden);
+      toggleBtn.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+      toggleBtn.title = isHidden ? 'Hide password' : 'Show password';
+    });
+
     document.getElementById('register-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const msgDiv = document.getElementById('message');
-      const name = document.getElementById('name').value;
-      const email = document.getElementById('email').value;
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
       const password = document.getElementById('password').value;
 
       try {
-        const res = await fetch('https://shopease-mv88.onrender.com/api/auth/register', {
+        const res = await fetch(`${API_BASE}/api/auth/register`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ name, email, password })
@@ -60,15 +199,20 @@
         const data = await res.json();
 
         if (res.ok) {
-          msgDiv.innerHTML = '<div class="alert alert-success">Account created! Redirecting to login...</div>';
-          setTimeout(() => window.location.href = 'login.html', 1500);
+          showMessage('success', 'Account created! Redirecting to login...');
+          showToast('Account created! Please log in.', 'success');
+          setTimeout(() => window.location.href = 'login.html', 1200);
         } else {
-          msgDiv.innerHTML = `<div class="alert alert-danger">${data.error}</div>`;
+          showMessage('danger', data.error || 'Could not create account.');
+          showToast(data.error || 'Could not create account.', 'error');
         }
       } catch (err) {
-        msgDiv.innerHTML = '<div class="alert alert-danger">Could not connect to server.</div>';
+        showMessage('danger', 'Could not connect to server.');
+        showToast('Could not connect to server.', 'error');
       }
     });
+
+    renderFooter();
   </script>
 </body>
 </html>

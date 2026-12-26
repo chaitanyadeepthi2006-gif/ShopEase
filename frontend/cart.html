@@ -557,6 +557,25 @@
       profileLink.href = 'profile.html';
       profileLink.textContent = 'Profile';
       navLinks.insertBefore(profileLink, navLinks.lastElementChild);
+    } else {
+      const navLinks = document.getElementById('nav-links');
+      const wishlistLink = document.createElement('a');
+      wishlistLink.className = 'btn btn-outline-secondary btn-sm';
+      wishlistLink.href = 'wishlist.html';
+      wishlistLink.textContent = 'Wishlist';
+      navLinks.insertBefore(wishlistLink, navLinks.firstChild);
+
+      const loginLink = document.createElement('a');
+      loginLink.className = 'btn btn-outline-secondary btn-sm';
+      loginLink.href = 'login.html';
+      loginLink.textContent = 'Login';
+      navLinks.appendChild(loginLink);
+
+      const registerLink = document.createElement('a');
+      registerLink.className = 'btn btn-teal btn-sm';
+      registerLink.href = 'register.html';
+      registerLink.textContent = 'Register';
+      navLinks.appendChild(registerLink);
     }
 
     renderFooter();

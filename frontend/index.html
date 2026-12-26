@@ -161,9 +161,8 @@
             <div class="col-md-6">
               <img
                 id="details-img"
-                src=""
-                alt=""
-                class="w-100 rounded border"
+                alt="Product image"
+                class="w-100 rounded border d-none"
                 style="height: 280px; object-fit: cover;"
                 onerror="this.onerror=null; this.src=FALLBACK_IMAGE;"
               >
@@ -248,10 +247,15 @@
 
     function renderNavbar() {
       const navAuth = document.getElementById('nav-auth');
-      const userStr = localStorage.getItem('user');
+      let user = null;
+      try {
+        const userStr = localStorage.getItem('user');
+        user = userStr ? JSON.parse(userStr) : null;
+      } catch {
+        user = null;
+      }
 
-      if (userStr) {
-        const user = JSON.parse(userStr);
+      if (user) {
         const adminLink = user.role === 'admin'
           ? '<a class="btn btn-outline-teal btn-sm" href="admin.html">Admin</a>'
           : '';
@@ -265,6 +269,8 @@
         `;
       } else {
         navAuth.innerHTML = `
+          <a class="btn btn-outline-secondary btn-sm" href="wishlist.html">Wishlist</a>
+          <a class="btn btn-outline-teal btn-sm" href="cart.html">Cart</a>
           <a class="btn btn-outline-secondary btn-sm" href="login.html">Login</a>
           <a class="btn btn-teal btn-sm" href="register.html">Register</a>
         `;
@@ -312,14 +318,17 @@
       filterProducts();
     }
 
-    function showAlert(message, type = 'success') {
-      showToast(message, type);
+    function showAlert(message, type = 'success', action = null) {
+      showToast(message, type, action);
     }
 
     async function addToCart(productId, productName) {
       const token = localStorage.getItem('token');
       if (!token) {
-        showAlert('Please log in first to add items to your cart.', 'warning');
+        showToast('Please log in to add items to your cart.', 'warning', {
+          text: 'Log in',
+          href: 'login.html'
+        });
         return;
       }
 
@@ -335,13 +344,16 @@
         const data = await res.json();
 
         if (res.ok) {
-          showAlert(`Added "${productName}" to your cart!`);
+          showToast(`Added "${productName}" to your cart!`, 'success', {
+            text: 'View Cart',
+            href: 'cart.html'
+          });
           updateCartBadge();
         } else {
-          showAlert(data.error || 'Could not add item to cart.', 'danger');
+          showToast(data.error || 'Could not add item to cart.', 'danger');
         }
       } catch (err) {
-        showAlert('Could not connect to server.', 'danger');
+        showToast('Could not connect to server.', 'danger');
       }
     }
 
@@ -368,7 +380,10 @@
     async function toggleWishlist(productId, productName, btnEl) {
       const token = localStorage.getItem('token');
       if (!token) {
-        showAlert('Please log in first to save items to your wishlist.', 'warning');
+        showToast('Please log in to save items to your wishlist.', 'warning', {
+          text: 'Log in',
+          href: 'login.html'
+        });
         return;
       }
 
@@ -445,8 +460,16 @@
 
       document.getElementById('detailsModalTitle').textContent = product.name;
       const img = document.getElementById('details-img');
-      img.src = product.imageUrl || FALLBACK_IMAGE;
-      img.alt = product.name;
+      const validUrl = product.imageUrl && String(product.imageUrl).trim();
+      if (validUrl) {
+        img.src = validUrl;
+        img.alt = product.name;
+        img.classList.remove('d-none');
+      } else {
+        img.removeAttribute('src');
+        img.alt = '';
+        img.classList.add('d-none');
+      }
       document.getElementById('details-category').textContent = product.category || 'General';
       applyStockBadge(document.getElementById('details-stock-badge'), product.stock);
       document.getElementById('details-name').textContent = product.name;
@@ -467,8 +490,11 @@
 
       const reviewsBtn = document.getElementById('details-reviews-btn');
       reviewsBtn.onclick = () => {
+        const detailsEl = document.getElementById('productDetailsModal');
+        detailsEl.addEventListener('hidden.bs.modal', () => {
+          openReviewsModal(product._id, product.name);
+        }, { once: true });
         detailsModalInstance.hide();
-        openReviewsModal(product._id, product.name);
       };
 
       detailsModalInstance.show();
@@ -703,7 +729,14 @@
     async function loadStorefront() {
       renderFooter();
       reviewsModalInstance = new bootstrap.Modal(document.getElementById('reviewsModal'));
-      detailsModalInstance = new bootstrap.Modal(document.getElementById('productDetailsModal'));
+      const detailsEl = document.getElementById('productDetailsModal');
+      detailsEl.addEventListener('hidden.bs.modal', () => {
+        const img = document.getElementById('details-img');
+        img.removeAttribute('src');
+        img.alt = 'Product image';
+        img.classList.add('d-none');
+      });
+      detailsModalInstance = new bootstrap.Modal(detailsEl);
       renderNavbar();
 
       const productList = document.getElementById('product-list');

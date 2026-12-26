@@ -6,6 +6,43 @@
     '</svg>'
   );
 
+  const INFO_TOPICS = {
+    help: {
+      title: 'Help Center',
+      body: `
+        <h6 class="fw-semibold mb-2">Frequently Asked Questions</h6>
+        <ul class="small text-muted ps-3 mb-3">
+          <li class="mb-2"><strong class="text-dark">How do I place an order?</strong> Log in, add items to your cart, enter your shipping address, choose a payment method (UPI, Card, or Cash on Delivery), and click Proceed to Checkout.</li>
+          <li class="mb-2"><strong class="text-dark">Can I use a promo code?</strong> Yes! Enter <code>SAVE10</code> at checkout to get 10% off your order subtotal.</li>
+          <li class="mb-2"><strong class="text-dark">Where can I track my orders?</strong> Visit <a href="orders.html" class="text-decoration-none fw-medium" style="color:#0d9488;">My Orders</a> anytime after logging in to view order status and history.</li>
+        </ul>
+        <p class="small text-muted mb-0">Need more help? Email us at <a href="mailto:support@shopease.com" style="color:#0d9488;">support@shopease.com</a>.</p>
+      `
+    },
+    shipping: {
+      title: 'Shipping Information',
+      body: `
+        <ul class="small text-muted ps-3 mb-3">
+          <li class="mb-2"><strong class="text-dark">Delivery Fee:</strong> Free delivery on orders above &#8377;999. A flat &#8377;49 shipping fee applies to orders of &#8377;999 or less.</li>
+          <li class="mb-2"><strong class="text-dark">Estimated Delivery:</strong> 3&ndash;5 business days across standard service areas after order confirmation.</li>
+          <li class="mb-2"><strong class="text-dark">Order Processing:</strong> Orders are confirmed immediately upon checkout and appear under <a href="orders.html" class="text-decoration-none fw-medium" style="color:#0d9488;">My Orders</a> with status updates (Placed, Shipped, Delivered).</li>
+        </ul>
+        <p class="small text-muted mb-0">For shipping inquiries, contact <a href="mailto:support@shopease.com" style="color:#0d9488;">support@shopease.com</a>.</p>
+      `
+    },
+    returns: {
+      title: 'Returns Policy',
+      body: `
+        <ul class="small text-muted ps-3 mb-3">
+          <li class="mb-2"><strong class="text-dark">7-Day Returns:</strong> Unused items in original packaging may be returned within 7 days of delivery.</li>
+          <li class="mb-2"><strong class="text-dark">How to Request a Return:</strong> Email <a href="mailto:support@shopease.com" style="color:#0d9488;">support@shopease.com</a> with your Order ID (found in <a href="orders.html" class="text-decoration-none fw-medium" style="color:#0d9488;">My Orders</a>) and reason for return.</li>
+          <li class="mb-2"><strong class="text-dark">Refunds:</strong> Prepaid orders (UPI/Card) are refunded to the original payment method after inspection. Cash on Delivery refunds are issued via bank transfer or UPI.</li>
+        </ul>
+        <p class="small text-muted mb-0">Damaged or incorrect items are replaced at no extra charge.</p>
+      `
+    }
+  };
+
   function escapeHtml(value) {
     return String(value ?? '')
       .replace(/&/g, '&amp;')
@@ -30,18 +67,42 @@
       .shopease-main {
         flex: 1 0 auto;
       }
+      .modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        overflow-x: hidden;
+        overflow-y: auto;
+        z-index: 1060;
+      }
+      .modal-backdrop {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        z-index: 1050;
+      }
       .se-footer {
         background-color: #ffffff;
         border-top: 1px solid #e2e8f0;
         color: #475569;
         margin-top: auto;
       }
-      .se-footer a {
+      .se-footer a,
+      .se-footer-btn {
         color: #64748b;
         text-decoration: none;
         font-size: 0.9rem;
+        background: transparent;
+        border: 0;
+        padding: 0;
+        text-align: left;
       }
-      .se-footer a:hover {
+      .se-footer a:hover,
+      .se-footer-btn:hover {
         color: #0d9488;
       }
       .se-toast-success {
@@ -59,6 +120,24 @@
       }
       .se-toast-warning {
         background-color: #d97706;
+        color: #ffffff;
+      }
+      .se-toast-action {
+        color: #ffffff;
+        background-color: rgba(255, 255, 255, 0.2);
+        border: 1px solid rgba(255, 255, 255, 0.45);
+        border-radius: 0.375rem;
+        padding: 0.15rem 0.55rem;
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+        margin-left: 0.6rem;
+        display: inline-block;
+      }
+      .se-toast-action:hover,
+      .se-toast-action:focus {
+        background-color: rgba(255, 255, 255, 0.32);
         color: #ffffff;
       }
       .se-empty-card {
@@ -100,7 +179,7 @@
     return container;
   }
 
-  function showToast(message, type = 'success') {
+  function showToast(message, type = 'success', action = null) {
     const normalizedType = type === 'danger' ? 'error' : type;
     const container = ensureToastContainer();
     const toastEl = document.createElement('div');
@@ -110,11 +189,23 @@
     toastEl.setAttribute('aria-atomic', 'true');
 
     const inner = document.createElement('div');
-    inner.className = 'd-flex';
+    inner.className = 'd-flex align-items-center';
 
     const body = document.createElement('div');
-    body.className = 'toast-body fw-medium';
-    body.textContent = message;
+    body.className = 'toast-body fw-medium d-flex align-items-center flex-wrap gap-1';
+
+    const textSpan = document.createElement('span');
+    textSpan.textContent = message;
+    body.appendChild(textSpan);
+
+    if (action && action.text && action.href) {
+      const actionLink = document.createElement('a');
+      actionLink.className = 'se-toast-action';
+      actionLink.href = action.href;
+      actionLink.textContent = action.text;
+      body.appendChild(actionLink);
+    }
+
     inner.appendChild(body);
 
     const closeBtn = document.createElement('button');
@@ -127,13 +218,53 @@
     toastEl.appendChild(inner);
     container.appendChild(toastEl);
 
+    const delay = action ? 5000 : 3200;
     if (window.bootstrap && window.bootstrap.Toast) {
-      const instance = new window.bootstrap.Toast(toastEl, { delay: 3000 });
+      const instance = new window.bootstrap.Toast(toastEl, { delay });
       toastEl.addEventListener('hidden.bs.toast', () => toastEl.remove());
       instance.show();
     } else {
       toastEl.classList.add('show');
-      setTimeout(() => toastEl.remove(), 3000);
+      setTimeout(() => toastEl.remove(), delay);
+    }
+  }
+
+  function ensureInfoModal() {
+    let modalEl = document.getElementById('shopeaseInfoModal');
+    if (!modalEl) {
+      modalEl = document.createElement('div');
+      modalEl.id = 'shopeaseInfoModal';
+      modalEl.className = 'modal fade';
+      modalEl.tabIndex = -1;
+      modalEl.setAttribute('aria-hidden', 'true');
+      modalEl.innerHTML = `
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+          <div class="modal-content border-0 shadow">
+            <div class="modal-header border-bottom">
+              <h5 class="modal-title fw-semibold mb-0" id="shopeaseInfoModalTitle">Info</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="shopeaseInfoModalBody"></div>
+            <div class="modal-footer border-top py-2">
+              <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modalEl);
+    }
+    return modalEl;
+  }
+
+  function openInfoModal(topicKey) {
+    const topic = INFO_TOPICS[topicKey];
+    if (!topic) return;
+    const modalEl = ensureInfoModal();
+    document.getElementById('shopeaseInfoModalTitle').textContent = topic.title;
+    document.getElementById('shopeaseInfoModalBody').innerHTML = topic.body;
+
+    if (window.bootstrap && window.bootstrap.Modal) {
+      window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
     }
   }
 
@@ -187,9 +318,9 @@
           <div class="col-6 col-md-4">
             <h6 class="fw-semibold text-dark small text-uppercase mb-2">Support &amp; Info</h6>
             <ul class="list-unstyled mb-0 d-flex flex-column gap-1">
-              <li><a href="index.html">Help Center</a></li>
-              <li><a href="orders.html">Shipping Info</a></li>
-              <li><a href="orders.html">Returns Policy</a></li>
+              <li><button type="button" class="se-footer-btn" data-se-info="help">Help Center</button></li>
+              <li><button type="button" class="se-footer-btn" data-se-info="shipping">Shipping Info</button></li>
+              <li><button type="button" class="se-footer-btn" data-se-info="returns">Returns Policy</button></li>
               <li><a href="mailto:support@shopease.com">support@shopease.com</a></li>
             </ul>
           </div>
@@ -199,6 +330,9 @@
         </div>
       </div>
     `;
+    footer.querySelectorAll('[data-se-info]').forEach(btn => {
+      btn.addEventListener('click', () => openInfoModal(btn.dataset.seInfo));
+    });
     document.body.appendChild(footer);
   }
 
@@ -208,6 +342,7 @@
     FALLBACK_IMAGE,
     escapeHtml,
     showToast,
+    openInfoModal,
     renderLoadingSpinner,
     renderEmptyState,
     renderFooter

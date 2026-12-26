@@ -131,7 +131,9 @@
 <body>
   <nav class="navbar navbar-store px-4 py-3">
     <a class="navbar-brand fw-bold text-dark" href="index.html">ShopEase</a>
-    <div class="d-flex align-items-center gap-2">
+    <div class="d-flex align-items-center flex-wrap gap-2">
+      <a class="btn btn-outline-secondary btn-sm" href="wishlist.html">Wishlist</a>
+      <a class="btn btn-outline-teal btn-sm" href="cart.html">Cart</a>
       <a class="btn btn-outline-teal btn-sm" href="register.html">Register</a>
     </div>
   </nav>
@@ -220,7 +222,7 @@
   <script>
     const API_BASE = 'https://shopease-mv88.onrender.com';
     const GOOGLE_CLIENT_ID = '519838184455-4vph6b9ma2021ifubr1nf4kq7fin2qop.apps.googleusercontent.com';
-    const { showToast } = window.ShopEaseUI;
+    const { showToast, renderFooter } = window.ShopEaseUI;
     let googleInitialized = false;
 
     function showMessage(type, text) {
@@ -342,6 +344,8 @@
         showToast('Could not connect to server.', 'error');
       }
     });
+
+    renderFooter();
   </script>
 </body>
 </html>

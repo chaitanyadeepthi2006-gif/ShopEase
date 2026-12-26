@@ -103,10 +103,15 @@
 
     function renderNavbar() {
       const navAuth = document.getElementById('nav-auth');
-      const userStr = localStorage.getItem('user');
+      let user = null;
+      try {
+        const userStr = localStorage.getItem('user');
+        user = userStr ? JSON.parse(userStr) : null;
+      } catch {
+        user = null;
+      }
 
-      if (userStr) {
-        const user = JSON.parse(userStr);
+      if (user) {
         const adminLink = user.role === 'admin'
           ? '<a class="btn btn-outline-teal btn-sm" href="admin.html">Admin</a>'
           : '';
@@ -120,6 +125,8 @@
         `;
       } else {
         navAuth.innerHTML = `
+          <a class="btn btn-outline-secondary btn-sm" href="wishlist.html">Wishlist</a>
+          <a class="btn btn-outline-teal btn-sm" href="cart.html">Cart</a>
           <a class="btn btn-outline-secondary btn-sm" href="login.html">Login</a>
           <a class="btn btn-teal btn-sm" href="register.html">Register</a>
         `;
@@ -211,7 +218,10 @@
     async function toggleWishlist() {
       const token = localStorage.getItem('token');
       if (!token) {
-        showToast('Please log in first to save items to your wishlist.', 'warning');
+        showToast('Please log in to save items to your wishlist.', 'warning', {
+          text: 'Log in',
+          href: 'login.html'
+        });
         return;
       }
       try {
@@ -244,7 +254,10 @@
     async function addCurrentToCart() {
       const token = localStorage.getItem('token');
       if (!token) {
-        showToast('Please log in first to add items to your cart.', 'warning');
+        showToast('Please log in to add items to your cart.', 'warning', {
+          text: 'Log in',
+          href: 'login.html'
+        });
         return;
       }
       if ((Number(currentProduct.stock) || 0) <= 0) {
@@ -263,7 +276,10 @@
         });
         const data = await res.json();
         if (res.ok) {
-          showToast(`Added ${selectedQty} x "${currentProduct.name}" to your cart!`);
+          showToast(`Added ${selectedQty} x "${currentProduct.name}" to your cart!`, 'success', {
+            text: 'View Cart',
+            href: 'cart.html'
+          });
           updateCartBadge();
         } else {
           showToast(data.error || 'Could not add item to cart.', 'error');
